@@ -123,44 +123,46 @@ The content fills the whole tall frame. The speaker's face sits in a rounded til
 │  the wide  │
 │  footage   │
 │       ┌──┐ │
-│       │A │ │  tile: 30% wide, 22.5% tall
+│       │  │ │  tile: 37% wide, 32% tall
+│       │A │ │
 │       └──┘ │
 │  captions  │
 └────────────┘
 ```
 
 - **Use for:** a screen recording, b-roll or slides with the presenter kept on screen.
-- **Measurements:** tile 324 x 432 px (30% of the width, 22.5% of the height, 3:4), corners rounded 36 px. Its right edge is 150 px in from the right and its bottom edge 470 px up from the bottom. A thin white border and a soft shadow lift it off the background.
+- **Measurements:** tile 404 x 606 px (37% of the width, 32% of the height, 2:3: taller than it is wide, like a phone call's own tile), corners rounded 44 px. Its right edge is 48 px in from the right and its bottom edge 320 px up from the bottom. A thin white border and a soft shadow lift it off the background.
 
-**Why the tile is not in the actual corner.** The idea is "a face tile at the lower right", the way a video call shows you to yourself. Placed in the true corner, it would be hidden:
+**Why the tile is this size and this close to the edge.** The idea is "a face tile at the lower right", the way a video call shows you to yourself. It only reads as that when the tile is tall, large, and near the corner. A small tile floating well inside the frame reads as a sticker.
 
 ```
-        where the idea puts it          where it has to go
+        the safe placement              the placement used
 ┌────────────────────┐          ┌────────────────────┐
 │                    │          │                    │
 │                  ♥ │          │                  ♥ │
-│                  ✉ │          │            ┌───┐ ✉ │
-│                  ➦ │          │            │ A │ ➦ │
-│              ┌───┐ │          │            └───┘   │
-│ @name caption│ A ││          │ @name caption      │
-│ ♪ sound      └───┘ │          │ ♪ sound            │
+│            ┌───┐ ✉ │          │             ┌────┐ │
+│            │ A │ ➦ │          │             │    │ │
+│            └───┘   │          │             │ A  │ │
+│ @name caption      │          │ @name capti └────┘ │
+│ ♪ sound            │          │ ♪ sound            │
 └────────────────────┘          └────────────────────┘
- tile under the caption          470 px up, 150 px in:
- and beside the buttons          clear of both
+ 324 x 432, 150 px in,           404 x 606, 48 px in,
+ 470 px up: clear of             320 px up: reads as a
+ everything, but small           call, overlaps the app
 ```
 
-- **Up 470 px:** TikTok, Reels and Shorts lay the account name, the caption, the sound name and the progress bar over the bottom 420 px. A face down there has text across it. 470 leaves 50 px of air above that zone.
-- **In 150 px:** the like, comment and share buttons run down the right 130 px. 150 leaves 20 px beside them.
-- **Still "lower right":** at these offsets the tile reads as the lower right of the usable picture, which is what a viewer sees.
-- **Size:** 30% of the width is large enough for a face to be read on a phone and small enough to leave the content clear. Under about 24% the expression is lost; over about 36% it starts to compete with what it sits on.
-- **Rule this comes from:** no face, caption or logo in the top 220, bottom 420 or right 130 px. It applies to every preset; this one is simply the one whose natural position breaks it.
+- **Size:** about 25% larger than the first version (324 px wide to 404), and taller in shape (3:4 to 2:3). A face in a phone call's tile is tall, with the shoulders in it.
+- **In 48 px:** close to the edge, the way a call places it. This puts the tile UNDER the like, comment and share buttons, which run down the right 130 px.
+- **Up 320 px:** nearer the corner. The app's caption, sound name and progress bar cover the bottom 420 px, so the lowest 100 px of the tile sits behind them.
+- **What that costs, stated plainly:** this is the one preset that knowingly breaks the safe-zone rule (nothing in the top 220, bottom 420 or right 130 px). So keep the face in the UPPER two thirds of the tile, where no app covers it, and let the shoulders take the covered strip. Burned-in captions still go in the safe area, never in the tile.
+- **When the safe placement is needed** (a clip where the face must never be touched by the app, or an ad with required text at the bottom): use the first version, 324 x 432 at 150 px in and 470 px up.
 
 ```bash
 ffmpeg -i B.mp4 -i A.mp4 -filter_complex \
  "[0:v]crop=ih*9/16:ih,scale=1080:1920[bg];\
-  [1:v]crop=ih*3/4:ih:X:0,scale=324:432,format=yuva420p,\
-  geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':a='if(gt(abs(X-W/2),W/2-36)*gt(abs(Y-H/2),H/2-36),if(lte(hypot(abs(X-W/2)-(W/2-36),abs(Y-H/2)-(H/2-36)),36),255,0),255)'[face];\
-  [bg][face]overlay=W-w-150:H-h-470" out.mp4
+  [1:v]crop=ih*2/3:ih:X:0,scale=404:606,format=yuva420p,\
+  geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':a='if(gt(abs(X-W/2),W/2-44)*gt(abs(Y-H/2),H/2-44),if(lte(hypot(abs(X-W/2)-(W/2-44),abs(Y-H/2)-(H/2-44)),44),255,0),255)'[face];\
+  [bg][face]overlay=W-w-48:H-h-320" out.mp4
 ```
 
 ## 5. Blurred Fill
@@ -469,7 +471,7 @@ A move can look rough for four separate reasons. All four are handled in `refram
 | Cause | What it looked like | The fix |
 |---|---|---|
 | **Too much of the move in one frame.** The old `snap` curve over 0.35 s did 14% of the window in its first frame. | A jump cut, then a crawl | A move starts slowly from a still picture. `snap` now gathers first (0.4, 0, 0.2, 1) and a punch-in takes 0.5 to 0.7 s. |
-| **Whole-pixel positions.** ffmpeg's crop lands only on whole (even) pixels, and each source pixel is 2 to 3 output pixels after enlarging. | Shimmer and stair-steps on slow moves and pull-backs | The area is enlarged 4 times before the window is cut, so positions are a quarter of a pixel (`--smooth 4`, the default). |
+| **Whole-pixel positions.** ffmpeg's crop lands only on whole (even) pixels, and each source pixel is 2 to 3 output pixels after enlarging. | Shimmer and stair-steps on slow moves and pull-backs | The picture is resized for every frame so the wanted window is exactly the output's size, and a window of that fixed size is cut from it. Positions land on whole output pixels, the finest step a viewer can see. (The window's own size is never changed mid-video: ffmpeg 6.1 hangs on that.) |
 
 The other two are harder to find, because stills of the result look fine:
 
@@ -531,11 +533,11 @@ Marking where a person is, frame by frame, is slow. `track.mjs` does it:
 
 ```
 wide.mp4
-   │  ffmpeg: 5 small frames a second, 480 px wide
+   │  ffmpeg: 5 small frames a second
    ▼
-small frames ──► detect-faces.swift ──► a face position per frame
-                 (the Mac's own                 │
-                  face detection)               ▼
+small frames ──► detect-faces.mjs  ──► a face position per frame
+                 (YuNet, or pico                │
+                  as a last resort)             ▼
                                  fill gaps ─► smooth ─► dead zone ─► keyframes.json
                                  (a frame     (average   (ignore       (a hold, then
                                   with no      about a    small         a 0.6 s glide
@@ -553,7 +555,7 @@ node scripts/reframe.mjs wide.mp4 clip.mp4 keyframes.json
 - **Few keyframes, eased moves.** A talking head that stays put produces one keyframe: a still window. That is correct.
 - **Then edit the keyframes by hand** to add punch-ins on the words that matter. The tracker finds the person; the editor decides the emphasis.
 
-This uses the face detection built into macOS (Vision), so nothing is installed. On another system the detector is the one piece to swap; the rest is plain ffmpeg and arithmetic.
+The detector runs on Linux, macOS and Windows on a processor alone. It uses YuNet, a small neural network, when the `onnxruntime-node` package is installed, and falls back to pico, a much weaker plain-JavaScript detector, when it is not. `SKILL.md` says where to install the package so it survives a rebuilt machine. The rest is plain ffmpeg and arithmetic.
 
 **Limits to state plainly:** it follows the largest face, so two people need a choice made by hand; a subject with their back turned, or something that is not a face (a product, a hand), is not found; and a fast whip of movement will be followed late by design.
 

@@ -112,39 +112,50 @@ for (let f = 0; f < frames; f++) {
 }
 
 /*
- * Smoothness, part 1: positions finer than a pixel.
+ * Smoothness, part 1: the window never changes size. The picture does.
  *
- * What: the part of the picture the window ever visits is cut out once, then
- *       ENLARGED (4 times by default) before the moving window is cut from it.
- * Why:  ffmpeg's crop only lands on whole pixels (and on even ones in normal
- *       video). A window 434 px wide shown 1080 px wide makes every source
- *       pixel 2.5 output pixels, so a slow move advanced in visible 2.5 or
- *       5 pixel steps, and width and height stepped on different frames, so
- *       the picture shimmered. In the enlarged picture one step is a quarter
- *       of a source pixel: under one output pixel, which the eye reads as
- *       continuous. yuv444p is used in between so odd positions are allowed.
+ * What: the part of the picture the window ever visits is cut out once.
+ *       Then, for every sample, that picture is RESIZED so the wanted window
+ *       is exactly the output's size in pixels, and a window of that fixed
+ *       size is cut from it at the wanted place. A punch-in is the picture
+ *       growing under a window that stays the same.
+ * Why:  two things, both learned the hard way.
+ *       - Positions land on whole OUTPUT pixels, the finest step a viewer
+ *         can see. Cutting a window out of the source at whole SOURCE pixels
+ *         moved in 2 to 5 output-pixel steps, and width and height stepped
+ *         on different frames, so slow moves shimmered.
+ *       - The first way of doing this changed the crop window's size frame
+ *         by frame. ffmpeg 8 on a Mac accepted that. ffmpeg 6.1 on the Linux
+ *         cloud computer an AI Teammate works on HUNG, at the exact frame the
+ *         zoom began, using no processor and never finishing. Resizing the
+ *         picture and keeping the window fixed runs on both. It is also less
+ *         work, which matters on a one-processor machine.
+ *       yuv444p is used in between so any position is allowed, odd or even.
  */
 const even = (n) => 2 * Math.floor(n / 2);
 const bx = even(Math.min(...wins.map((v) => v.x))), by = even(Math.min(...wins.map((v) => v.y)));
 const bw = Math.min(W - bx, 2 * Math.ceil((Math.max(...wins.map((v) => v.x + v.w)) - bx) / 2));
 const bh = Math.min(H - by, 2 * Math.ceil((Math.max(...wins.map((v) => v.y + v.h)) - by) / 2));
-// Enlarged no further than 8192 px a side, which is as much as encoders and memory take comfortably.
-const S = Math.max(1, Math.min(Number(flag("--smooth") ?? 4), Math.floor(8192 / Math.max(bw, bh))));
+/** The cut-out picture's size, and the window's place in it, when the window v is to fill the output. */
+const fit = (v) => {
+  const f = OW / v.w;
+  // Never smaller than the output, or there would be nothing to cut the window from.
+  const sw = Math.max(OW, Math.round(bw * f)), sh = Math.max(OH, Math.round(bh * f));
+  return { sw, sh, x: Math.max(0, Math.min(sw - OW, Math.round((v.x - bx) * f))), y: Math.max(0, Math.min(sh - OH, Math.round((v.y - by) * f))) };
+};
 
 const lines = [], plan = [];
 let worst = { step: 0, t: 0 };
 wins.forEach((v, f) => {
   const t = f / rate, fps = rate;
-  const w = Math.min(bw * S, Math.round(v.w * S)), h = Math.min(bh * S, Math.round(v.h * S));
-  const x = Math.max(0, Math.min(bw * S - w, Math.round((v.x - bx) * S)));
-  const y = Math.max(0, Math.min(bh * S - h, Math.round((v.y - by) * S)));
+  const { sw, sh, x, y } = fit(v);
   /* Each command is timed HALF A FRAME EARLY, so it is in force when its
      frame arrives. Timed at the frame's own time, written to five decimals,
      one frame in three was rounded UP past its frame (2/3 becomes 0.66667,
      which is later than 0.666666...), so that frame kept the previous
      position and the next one moved twice as far: hold, move, double move,
      over and over. That stutter, not the curve, was why moves looked rough. */
-  lines.push(`${Math.max(0, (f - 0.5) / fps).toFixed(6)} crop@cam w ${w}, crop@cam h ${h}, crop@cam x ${x}, crop@cam y ${y};`);
+  lines.push(`${Math.max(0, (f - 0.5) / fps).toFixed(6)} scale@zoom w ${sw}, scale@zoom h ${sh}, crop@cam x ${x}, crop@cam y ${y};`);
   if (f % 10 === 0) plan.push(`  ${t.toFixed(2)}s  window ${v.w.toFixed(1)}x${v.h.toFixed(1)} at ${v.x.toFixed(1)},${v.y.toFixed(1)}`);
   // Smoothness, part 2: how far the picture jumps between two frames, as a share of the window.
   // Measured per frame of the FOOTAGE's rate, so the number means the same whatever rate the clip is written at.
@@ -155,7 +166,7 @@ wins.forEach((v, f) => {
     if (step > worst.step) worst = { step, t };
   }
 });
-console.log(`${input}: ${W}x${H}, ${fps.toFixed(2)} fps, ${frames} frames -> ${OW}x${OH}, ${keys.length} keyframes, positions to 1/${S} of a pixel`);
+console.log(`${input}: ${W}x${H}, ${fps.toFixed(2)} fps, ${frames} frames -> ${OW}x${OH}, ${keys.length} keyframes, ${outFps} fps out${sub > 1 ? `, ${samples} blur samples a frame` : ""}`);
 console.log(`largest change between two frames: ${(worst.step * 100).toFixed(1)}% of the window, at ${worst.t.toFixed(2)}s`);
 /* A move that covers more than about 4% of the window in ONE frame is seen as
    a jump, not as motion, however good the curve. The cure is time: a longer
@@ -165,13 +176,15 @@ if (flag("--plan")) { console.log(plan.join("\n")); process.exit(0); }
 
 const cmdFile = output.replace(/\.[^.]+$/, "") + ".reframe.txt";
 fs.writeFileSync(cmdFile, lines.join("\n") + "\n");
-const w0 = Math.min(bw * S, Math.round(wins[0].w * S)), h0 = Math.min(bh * S, Math.round(wins[0].h * S));
-/* The order matters. The picture is enlarged once per FOOTAGE frame (the
-   costly step), then repeated up to the sampling rate, and only then do the
-   commands arrive: sendcmd fires as frames pass through IT, so it has to sit
-   after the frame-rate change or it would only fire 30 times a second.
-   tmix averages each run of samples into one frame; fps keeps one per frame. */
+const first = fit(wins[0]);
+/* The order matters. The frames are repeated up to the sampling rate first,
+   and only then do the commands arrive: sendcmd fires as frames pass through
+   IT, so it has to sit after the frame-rate change or it would only fire 30
+   times a second. Each sample is then resized (scale@zoom) and the fixed
+   window cut from it (crop@cam). tmix averages each run of samples into one
+   frame; fps keeps one per frame. */
 const blur = sub > 1 ? `,tmix=frames=${samples},fps=${outFps}` : "";
-const vf = `crop=${bw}:${bh}:${bx}:${by},format=yuv444p,scale=${bw * S}:${bh * S}:flags=bicubic,fps=${rate},sendcmd=f='${cmdFile}',crop@cam=w=${w0}:h=${h0}:x=0:y=0:exact=1,scale=${OW}:${OH}:flags=bicubic${blur},setsar=1`;
-const run = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-i", input, "-vf", vf, "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", output], { stdio: "inherit" });
+const vf = `crop=${bw}:${bh}:${bx}:${by},format=yuv444p,fps=${rate},sendcmd=f='${cmdFile}',scale@zoom=w=${first.sw}:h=${first.sh}:flags=bicubic,crop@cam=w=${OW}:h=${OH}:x=${first.x}:y=${first.y}:exact=1${blur},setsar=1`;
+// -nostdin: an agent runs this with no keyboard attached, and ffmpeg must not wait on one.
+const run = spawnSync("ffmpeg", ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", input, "-vf", vf, "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", output], { stdio: "inherit" });
 process.exit(run.status ?? 1);

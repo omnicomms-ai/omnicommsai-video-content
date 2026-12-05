@@ -2,9 +2,11 @@
  * track — follows a person through a video and writes the camera path.
  *
  * What: samples the video as small frames, finds the face in each (with
- *       detect-faces.swift, the Mac's own face detection), smooths the
- *       positions so the camera does not jitter, keeps only the points where
- *       the path really bends, and writes them as keyframes for reframe.mjs.
+ *       detect-faces.mjs: YuNet when its runtime is there, pico as the last
+ *       resort), smooths the positions so the camera does not jitter, keeps
+ *       only the points where the path really bends, and writes them as
+ *       keyframes for reframe.mjs. It says which detector it used and in how
+ *       many frames a face was found: read that line before trusting the path.
  * Why:  cutting a tall clip out of wide footage only works if the window
  *       stays on the subject. Marking that by hand is slow and comes out
  *       jerky. Detecting on small frames is fast, and a smoothed path with
@@ -21,27 +23,18 @@
  *               every nod.
  */
 import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { detectFaces } from "./detect-faces.mjs";
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(name); return i < 0 ? fallback : Number(args[i + 1]); };
+const engineAt = args.indexOf("--engine"), ENGINE = engineAt < 0 ? "auto" : args[engineAt + 1];
 const [input, outFile] = args.filter((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--"));
-if (!input || !outFile) { console.error("usage: node track.mjs <in> <keyframes.json> [--fps 5] [--headroom 0.42] [--deadzone 0.04]"); process.exit(1); }
+if (!input || !outFile) { console.error("usage: node track.mjs <in> <keyframes.json> [--fps 5] [--headroom 0.42] [--deadzone 0.04] [--engine yunet|pico]"); process.exit(1); }
 const FPS = opt("--fps", 5), HEADROOM = opt("--headroom", 0.42), DEADZONE = opt("--deadzone", 0.04);
 
-// 1. Small frames: 480 wide is enough to find a face, and thirty times less work than full size.
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "track-"));
-spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", input, "-vf", `fps=${FPS},scale=480:-2`, "-q:v", "4", path.join(dir, "f%05d.jpg")], { stdio: "inherit" });
-
-// 2. Where the face is in each.
-const here = path.dirname(fileURLToPath(import.meta.url));
-const found = spawnSync("swift", [path.join(here, "detect-faces.swift"), dir], { encoding: "utf8", maxBuffer: 1 << 26 });
-if (found.status !== 0) { console.error(found.stderr.slice(0, 600)); process.exit(1); }
-let samples = found.stdout.trim().split("\n").map((line, i) => { const [, x, y, h] = line.split(" "); return x === "none" || x === undefined ? { t: i / FPS, miss: true } : { t: i / FPS, x: +x, y: +y, h: +h }; });
-fs.rmSync(dir, { recursive: true, force: true });
+// 1 and 2. Small frames of the video, and where the face is in each. The same on Linux, macOS and Windows.
+const found = await detectFaces(input, FPS, ENGINE);
+let samples = found.faces.map((f, i) => (f ? { t: i / FPS, ...f } : { t: i / FPS, miss: true }));
 const hits = samples.filter((s) => !s.miss);
 if (!hits.length) { console.error("no face found in any frame"); process.exit(1); }
 
@@ -68,4 +61,10 @@ for (let i = 1; i < path2.length; i++) {
 for (const k of keys) { k.cx = +k.cx.toFixed(4); k.cy = +k.cy.toFixed(4); }
 fs.writeFileSync(outFile, JSON.stringify(keys, null, 2) + "\n");
 const xs = hits.map((s) => s.x);
-console.log(`${samples.length} frames looked at, face found in ${hits.length}; face ranged across ${(Math.min(...xs) * 100).toFixed(0)}% to ${(Math.max(...xs) * 100).toFixed(0)}% of the width; ${keys.length} keyframes written to ${outFile}`);
+/* Under two thirds found means the path is mostly filled in from neighbors:
+   say so, so nobody renders a clip from a guess. With pico that usually means
+   "install the runtime and use YuNet"; with YuNet it means the person is
+   turned away or out of frame for long stretches, and the path needs checking
+   by eye on stills. */
+if (hits.length < samples.length * 0.66) console.log(`WARNING: a face was found in only ${hits.length} of ${samples.length} frames (detector: ${found.engine}). Check the path on stills before rendering${found.engine === "pico" ? ", or install onnxruntime-node so YuNet is used" : ""}.`);
+console.log(`detector: ${found.engine}; ${samples.length} frames looked at, face found in ${hits.length}; face ranged across ${(Math.min(...xs) * 100).toFixed(0)}% to ${(Math.max(...xs) * 100).toFixed(0)}% of the width; ${keys.length} keyframes written to ${outFile}`);

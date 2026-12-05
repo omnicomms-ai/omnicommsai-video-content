@@ -121,9 +121,52 @@ Three scripts do the moving window from the command line:
 |---|---|
 | `node scripts/track.mjs in.mp4 keyframes.json` | Finds the face on small frames, smooths the path, writes keyframes |
 | `node scripts/reframe.mjs in.mp4 out.mp4 keyframes.json` | Moves a crop window along the keyframes with Bezier easing; ffmpeg renders it |
-| `swift scripts/detect-faces.swift <frames folder>` | The face detector `track.mjs` calls (macOS Vision, nothing to install) |
+| `node scripts/detect-faces.mjs in.mp4` | The face detector `track.mjs` calls. Runs on Linux, macOS and Windows, on a processor alone |
 
 `reframe.mjs` needs the shared animation library in the sibling folder `omnicommsai-video-motion` (the eases by name, throw, overlap). The two folders must sit side by side.
+
+### The face detector, and keeping what you install
+
+`detect-faces.mjs` has two detectors and picks the best one the machine can run:
+
+| Detector | Needs | How good |
+|---|---|---|
+| **YuNet** (use this) | The `onnxruntime-node` package, installed once | Finds turned, small and badly lit faces, and marks the eyes. On a to-camera recording it agreed with a reference detector to within 1% of the frame and missed no frames. |
+| **pico** (last resort) | Nothing | Only faces turned to the camera. On the same recording it found the face in 16 of 41 frames. It exists so tracking still produces something where nothing can be installed. |
+
+`track.mjs` prints which detector it used and in how many frames it found a face. **Read that line.** If it says `pico`, or warns that few frames were found, do not render from that path without checking it on stills.
+
+**Install the runtime into your own folder on the Shared AI Drive, not onto the machine.** An AI Teammate's cloud computer can be rebuilt or replaced between jobs, and anything installed on its own disk is then gone. Your folder on the Shared AI Drive is still there when the machine comes back. So:
+
+```bash
+# Once. Use YOUR OWN folder on the Shared AI Drive (your employee folder).
+export OCAI_SKILL_CACHE="<your folder on the Shared AI Drive>/.skill-cache/video"
+node scripts/setup-face-runtime.mjs "$OCAI_SKILL_CACHE"
+
+# Every run after that, on this machine or a new one: set the same variable first.
+export OCAI_SKILL_CACHE="<your folder on the Shared AI Drive>/.skill-cache/video"
+node scripts/track.mjs in.mp4 keyframes.json        # prints "detector: yunet"
+```
+
+- **Use the setup script, not `npm install`.** The cloud computer may have no npm: the one this skill was tested on (Ubuntu 24.04, one processor, 4 GB, Node 18, ffmpeg 6.1) had Node and ffmpeg and no npm. The script needs only Node and `tar`. It downloads the pinned version, checks it against the registry's checksum, keeps only this machine's files (48 MB on Linux, not the package's 300 MB), and writes a `README.txt` in the folder saying what it put there. Run again when it is already installed, it does nothing.
+- **The same rule covers everything you download or install for this skill:** a package, a model, a font, a tool. Put it under `.skill-cache/` in your own folder, with a line in a `README.txt` there saying what it is and the command that put it there. On a fresh machine, look in that folder before installing anything again.
+- **Work files go there too** while a job is in progress (keyframes, contact sheets, renders), in a folder for the job. A machine that is torn down mid-job then loses nothing.
+- **Ask before the first install.** Installing is the owner's decision. Say what it is (the runtime for face tracking, about 48 MB) and where it will go.
+- **Outside OmniCommsAI** (a laptop, another agent), any folder that persists will do; the scripts also look in the skill's own folder.
+
+### What to expect on a small cloud computer
+
+Measured on that one-processor machine, with an 8 second 720p clip:
+
+| Step | Time |
+|---|---|
+| Installing the runtime (once) | under a minute |
+| `track.mjs` (YuNet, 40 frames looked at) | about 1 second |
+| `reframe.mjs` to 1080 x 1920 at 60 frames a second, motion blur on | 70 seconds, about 9 times the clip's length |
+
+- **A render is slow there, so plan it.** A 60 second clip is about nine minutes. Run a long render in the background, write its output to a log, and check on it; do not hold one command open for the whole render, or the command's own time limit ends it. `--blur 1` (no motion blur) and `--fps 30` are each much faster and are fine for a draft.
+- **Run ffmpeg with `-nostdin`** in any command you write yourself. With no keyboard attached it can otherwise wait forever for one. The scripts already do.
+- **Never change a crop window's SIZE while a video is running** (`crop` w or h through `sendcmd`). That works on ffmpeg 8 and hangs on ffmpeg 6.1, silently, using no processor. To zoom, resize the picture under a window of fixed size, as `reframe.mjs` does.
 
 The layouts:
 
@@ -182,7 +225,7 @@ Starting values for a clean, evenly lit green: `chromakey=0x00FF00:0.12:0.06,des
 | Opening on a logo, a title or black | Open on the face, speaking |
 | Rendering the whole video to show an idea | A contact sheet, then an excerpt |
 | Center-cropping a wide shot | Find the subject first |
-| A face tile in the bottom right corner | Above the bottom zone, left of the right rail |
+| A small face tile floating well inside the frame | The FaceTime Inset as measured in `presets.md`: tall, large, near the corner, with the face in its upper two thirds |
 | A long title card | A run of short cards |
 | Leaving a placeholder video as a fallback | Only the owner's own media, checked |
 | Keying green and stopping | Despill, match, ground, check hair |
