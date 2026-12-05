@@ -80,7 +80,7 @@ A quick sheet from a rendered file: `ffmpeg -i in.mp4 -vf "fps=1/2,scale=320:-2,
 | Beat | What it is | Length |
 |---|---|---|
 | Hook | The founder's face, speaking the problem | up to 20 s |
-| Turn | Two or three short cards: the problem, then "until now" | 3 to 5 s |
+| Turn | Two or three short cards: the problem, then the turn toward the answer | 3 to 5 s |
 | Hero | The one big visual moment, with its impact on the music's drop | 3 to 6 s |
 | Proof | Feature after feature: a short card, then the thing itself, fast | most of the video |
 | Close | The logo and one line saying where to go | 4 to 5 s |
