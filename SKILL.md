@@ -123,6 +123,8 @@ Three scripts do the moving window from the command line:
 | `node scripts/reframe.mjs in.mp4 out.mp4 keyframes.json` | Moves a crop window along the keyframes with Bezier easing; ffmpeg renders it |
 | `swift scripts/detect-faces.swift <frames folder>` | The face detector `track.mjs` calls (macOS Vision, nothing to install) |
 
+`reframe.mjs` needs the shared animation library in the sibling folder `omnicommsai-video-motion` (the eases by name, throw, overlap). The two folders must sit side by side.
+
 The layouts:
 
 1. Punch-In
