@@ -10,7 +10,8 @@
       "logo": { "left": 190, "top": 142, "size": 96, "why": "To the right of the back arrow and level with it, not on top of it." },
       "captionFloor": 1703,
       "logoCeiling": 118,
-      "overlay": "https://remotion.media/elements/social-safe-zones/instagram-reels-interface-v3.png"
+      "overlay": "https://remotion.media/elements/social-safe-zones/instagram-reels-interface-v3.png",
+      "drawn": "overlays/instagram.png"
     },
     "tiktok": {
       "name": "TikTok",
@@ -20,7 +21,8 @@
       "logo": { "left": 60, "top": 200, "size": 96, "why": "Under the search bar, in the clear top left corner." },
       "captionFloor": 1720,
       "logoCeiling": 150,
-      "overlay": "https://remotion.media/elements/social-safe-zones/tiktok-interface.png"
+      "overlay": "https://remotion.media/elements/social-safe-zones/tiktok-interface.png",
+      "drawn": "overlays/tiktok.png"
     },
     "youtube-shorts": {
       "name": "YouTube Shorts (best guess)",

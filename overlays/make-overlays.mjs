@@ -30,6 +30,25 @@ const css = `*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;h
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.85)}`;
 const rail = (x, y0, gap, labels) => labels.map((l, i) => `<div class="a sh ic" style="left:${x}px;top:${y0 + i * gap}px"></div><div class="a n" style="left:${x - 23}px;top:${y0 + i * gap + 84}px">${l}</div>`).join("");
 const pages = {
+  /* Instagram Reels and TikTok: drawn to the MEASURED positions in ../platforms.json, so these two are accurate
+     about where things sit. They are what is used when the app's own picture cannot be fetched, and for
+     anything that will be published, since they are our own drawings. */
+  "instagram": `<div class="a sh t" style="left:118px;top:146px;font-size:64px">‹</div><div class="a sh dot" style="left:960px;top:156px;width:58px;height:58px"></div>
+    ${rail(962, 1122, 148, ["21", "", "1", "8"])}
+    <div class="a t" style="left:974px;top:1716px;font-size:44px">≡</div>
+    <div class="a sh ic" style="left:962px;top:1790px;border-radius:14px"></div>
+    <div class="a sh dot" style="left:96px;top:1732px;width:76px;height:76px"></div><div class="a t" style="left:192px;top:1736px;font-size:32px">yourname</div><div class="a t" style="left:378px;top:1736px;font-size:32px">Follow</div>
+    <div class="a t" style="left:192px;top:1782px;font-size:24px;font-weight:500">Original audio</div>
+    <div class="a t" style="left:96px;top:1838px;font-size:30px;font-weight:500">Your caption #hashtag · more</div>`,
+  "tiktok": `<div class="a sh t" style="left:40px;top:54px;font-size:64px">‹</div>
+    <div class="a" style="left:140px;top:50px;width:920px;height:82px;border-radius:14px;border:3px solid #fff"></div><div class="a t" style="left:240px;top:72px;font-size:30px;font-weight:500">Search</div><div class="a t" style="left:920px;top:70px;font-size:34px">Search</div>
+    <div class="a sh dot" style="left:994px;top:806px;width:58px;height:58px"></div>
+    <div class="a sh dot" style="left:980px;top:930px;width:100px;height:100px"></div>
+    ${rail(988, 1124, 172, ["12K", "306", "1K", "Share"])}
+    <div class="a sh dot" style="left:994px;top:1836px;width:66px;height:66px"></div>
+    <div class="a t" style="left:30px;top:1746px;font-size:34px">@yourname</div>
+    <div class="a t" style="left:30px;top:1802px;font-size:30px;font-weight:500">Your caption appears here</div>
+    <div class="a t" style="left:30px;top:1858px;font-size:30px">#hashtag · more</div>`,
   // A back arrow and three small controls across the top; five buttons and a sound tile down the right; channel, a button, a title and a sound line at the bottom; a progress line on the bottom edge.
   "youtube-shorts": `<div class="a sh t" style="left:54px;top:118px;font-size:64px">‹</div>
     <div class="a sh dot" style="left:760px;top:120px;width:64px;height:64px"></div><div class="a sh dot" style="left:860px;top:120px;width:64px;height:64px"></div><div class="a sh dot" style="left:960px;top:120px;width:64px;height:64px"></div>

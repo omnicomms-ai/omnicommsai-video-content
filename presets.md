@@ -131,38 +131,40 @@ The content fills the whole tall frame. The speaker's face sits in a rounded til
 ```
 
 - **Use for:** a screen recording, b-roll or slides with the presenter kept on screen.
-- **Measurements:** tile 404 x 606 px (37% of the width, 32% of the height, 2:3: taller than it is wide, like a phone call's own tile), corners rounded 44 px. Its right edge is 48 px in from the right and its bottom edge 320 px up from the bottom. A thin white border and a soft shadow lift it off the background.
+- **Measurements:** tile 404 x 606 px (37% of the width, 32% of the height, 2:3: taller than it is wide, like a phone call's own tile), corners rounded 44 px. Its right edge is 170 px in from the right and its bottom edge 320 px up from the bottom. A thin white border and a soft shadow lift it off the background.
 
-**Why the tile is this size and this close to the edge.** The idea is "a face tile at the lower right", the way a video call shows you to yourself. It only reads as that when the tile is tall, large, and near the corner. A small tile floating well inside the frame reads as a sticker.
+**Why the tile is this size, and why it is not hard against the edge.** The idea is "a face tile at the lower right", the way a video call shows you to yourself. It only reads as that when the tile is tall and large. But the app's own buttons run down that same edge, and the preview under the apps' controls showed the tile pushed right to the edge sitting underneath them, with a heart beside the speaker's face.
 
 ```
-        the safe placement              the placement used
+     hard against the edge             nudged in: the placement used
 ┌────────────────────┐          ┌────────────────────┐
 │                    │          │                    │
-│                  ♥ │          │                  ♥ │
-│            ┌───┐ ✉ │          │             ┌────┐ │
-│            │ A │ ➦ │          │             │    │ │
-│            └───┘   │          │             │ A  │ │
-│ @name caption      │          │ @name capti └────┘ │
-│ ♪ sound            │          │ ♪ sound            │
+│                    │          │                    │
+│             ┌────┐♥│          │          ┌────┐  ♥ │
+│             │    │✉│          │          │    │  ✉ │
+│ ≡≡≡≡≡≡      │ A  │➦│          │ ≡≡≡≡     │ A  │  ➦ │
+│ (@name)     └────┘ │          │ (@name)  └────┘    │
+│ @name caption      │          │ @name caption      │
 └────────────────────┘          └────────────────────┘
- 324 x 432, 150 px in,           404 x 606, 48 px in,
- 470 px up: clear of             320 px up: reads as a
- everything, but small           call, overlaps the app
+ 404 x 606, 48 px in:            404 x 606, 170 px in:
+ the buttons sit on the          clear of the buttons on
+ tile, beside the face           Instagram and TikTok
 ```
 
-- **Size:** about 25% larger than the first version (324 px wide to 404), and taller in shape (3:4 to 2:3). A face in a phone call's tile is tall, with the shoulders in it.
-- **In 48 px:** close to the edge, the way a call places it. This puts the tile UNDER the like, comment and share buttons, which run down the right 130 px.
-- **Up 320 px:** nearer the corner. The app's caption, sound name and progress bar cover the bottom 420 px, so the lowest 100 px of the tile sits behind them.
-- **What that costs, stated plainly:** this is the one preset that knowingly breaks the safe-zone rule (nothing in the top 220, bottom 420 or right 130 px). So keep the face in the UPPER two thirds of the tile, where no app covers it, and let the shoulders take the covered strip. Burned-in captions still go in the safe area, never in the tile.
-- **When the safe placement is needed** (a clip where the face must never be touched by the app, or an ad with required text at the bottom): use the first version, 324 x 432 at 150 px in and 470 px up.
+- **Size:** 404 x 606. About 25% larger than the first version (324 px wide), and taller in shape (3:4 to 2:3). A face in a phone call's tile is tall, with the shoulders in it.
+- **In 170 px, not 48.** The column of buttons is 153 px wide on Instagram and 126 on TikTok. 170 clears both with a little air. Take the number from the platform's profile: the button column's width plus about 15 px.
+- **Up 320 px.** The tile's bottom is at 1600, above where both apps' account name and caption begin (1727 and 1744).
+- **Moving the tile in costs the captions room, so the captions get smaller.** They sit in the column to the tile's left. With the tile nudged in, that column is 60 to about 490 across: 430 px, not 540. The caption type comes down from 54 px to about 45 px to keep two short lines inside it. Do both together; a tile moved in with captions left at 54 px runs the words into the tile.
+- **Keep lines to two or three words** in this layout. The column is the narrowest of any.
+- **For a boosted post or an ad,** where the app needs 420 px at the bottom: use a smaller tile, 324 x 432, 150 px in and 470 px up.
+- **If an owner wants the tile closer to the edge anyway,** show them both in the preview under the app's controls and let them choose. On a clip that will not be posted to those apps (a website, a presentation) there are no buttons, and 48 px in is fine.
 
 ```bash
 ffmpeg -i B.mp4 -i A.mp4 -filter_complex \
  "[0:v]crop=ih*9/16:ih,scale=1080:1920[bg];\
   [1:v]crop=ih*2/3:ih:X:0,scale=404:606,format=yuva420p,\
   geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':a='if(gt(abs(X-W/2),W/2-44)*gt(abs(Y-H/2),H/2-44),if(lte(hypot(abs(X-W/2)-(W/2-44),abs(Y-H/2)-(H/2-44)),44),255,0),255)'[face];\
-  [bg][face]overlay=W-w-48:H-h-320" out.mp4
+  [bg][face]overlay=W-w-170:H-h-320" out.mp4
 ```
 
 ## 5. Blurred Fill
@@ -618,7 +620,15 @@ Before any render, lay the app's controls over a still of the clip and show that
 node scripts/preview-safe-zones.mjs still.png preview.png --platform instagram
 ```
 
-It draws a hot pink hatch over every part of the frame the app covers, a line along each edge of the safe area, and the app's own controls on top. Pink because it is almost never in footage or in an app's controls, so it shows on a dark room and a white screen alike; `--color ffd24a` (or any color) changes it. It needs only ffmpeg, so it runs on any machine, a Linux cloud computer included. This is the picture to send with a sample: the owner sees at once whether a caption is clear of the buttons, and how much room is left. Make one per platform the clip is going to.
+It shows the clip under the app's own controls, in one of three styles. Offer the owner the choice; some want to check the edges, some want to see how it feels.
+
+| `--style` | What it shows | Use it for |
+|---|---|---|
+| `hatch` (default) | Orange stripes over every part the app covers, and a line along each edge of the safe area | Checking a layout: the zones are unmistakable |
+| `blur` | The picture behind the app's controls blurred and darkened, like a page dimmed behind a full-screen dialog, with a thin line along each edge of the safe area | Showing the owner how the clip will feel in the app, with the edge still marked |
+| `plain` | The app's controls alone | Exactly what a viewer sees |
+
+The hatch is orange (`ffa62b`), which shows on a dark room and a white screen alike. `--color` takes any color; a medium gray (`8a8f98`) is the quietest. It needs only ffmpeg, so it runs on any machine, a Linux cloud computer included. This is the picture to send with a sample: the owner sees at once whether a caption is clear of the buttons, and how much room is left. Make one per platform the clip is going to.
 
 - The picture of the app's controls is another project's file (Remotion's safe-zone overlay). The script fetches it the first time and keeps it in the cache folder. It is not part of this skill and must not be copied into it. With no network, the hatch and lines are drawn alone.
 - `node scripts/preview-safe-zones.mjs --measure <interface.png>` reads the margins back out of an interface picture. Use it to check `platforms.json` when an app changes its layout, and to add a new platform.
@@ -749,7 +759,7 @@ Pixels down a 1080 x 1920 frame. "Top" is where the first caption line starts.
 | 1 Punch-In | Top at about 1400, centered on x = 505 (1200 for a boosted post) | Under the captions | Low on the chest, well clear of the chin, ending just above the app's own caption |
 | 2 Stack A over B | Riding the dividing line at 960: top at about 860 | Under the captions | The line is dead space between the speaker and the content |
 | 3 Stack 40 / 60 | Riding the dividing line at 768: top at about 670 | Under the captions | Same; the line is higher |
-| 4 FaceTime Inset | Left column, 60 to 600 across; top at about 1405, so the block ends level with the tile's bottom; left-aligned | Under the captions, left | Opposite the tile and low beside it, so the two read as a pair and the content above stays clear |
+| 4 FaceTime Inset | Left column, 60 to 490 across (the tile is nudged in, so the column is narrow); type about 45 px, not 54; top at about 1428, so the block ends level with the tile's bottom; left-aligned | Under the captions, left | Opposite the tile and low beside it, so the two read as a pair and the content above stays clear |
 | 5 Blurred Fill | In the lower blur band: top at about 1290 | Under the captions, in the same band | The blur bands are free space; the picture stays clean |
 | 6 Screen + Face Circle | Under the circle: top at about 1230 | Beside the face circle, as a name tag | A handle next to a face says who is speaking |
 | 7 Card On Brand Ground | Just under the card: top at about 1250 | Under the captions | Close to the clip they belong to |
@@ -760,7 +770,7 @@ Pixels down a 1080 x 1920 frame. "Top" is where the first caption line starts.
 
 **The logo is top left in every layout,** at the place the platform's profile gives: beside the back arrow on Instagram (190 across, 142 down), under the search bar on TikTok (60 across, 200 down).
 
-**In the FaceTime layout the app's buttons sit on the tile's right edge** on both apps, because the tile is deliberately close to the edge. The face stays clear when it is in the left two thirds of the tile. If an owner wants the tile fully clear of the buttons, move it about 100 px further in from the right; show both in the preview and let them choose.
+**In the FaceTime layout the tile is nudged in from the edge** (170 px) so the app's buttons do not sit on it, and the captions beside it are set smaller to fit the narrower column. Preset 4 above has the numbers and the reason.
 
 ### Rules that apply to all of them
 
