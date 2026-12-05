@@ -464,14 +464,14 @@ Any other curve can be given as four numbers, the same as CSS `cubic-bezier()`.
 
 ### What makes a move smooth
 
-A first punch-in test was rejected as "not smooth at all". Two separate causes, both fixed in `reframe.mjs`:
+A move can look rough for four separate reasons. All four are handled in `reframe.mjs`. The first two:
 
 | Cause | What it looked like | The fix |
 |---|---|---|
 | **Too much of the move in one frame.** The old `snap` curve over 0.35 s did 14% of the window in its first frame. | A jump cut, then a crawl | A move starts slowly from a still picture. `snap` now gathers first (0.4, 0, 0.2, 1) and a punch-in takes 0.5 to 0.7 s. |
 | **Whole-pixel positions.** ffmpeg's crop lands only on whole (even) pixels, and each source pixel is 2 to 3 output pixels after enlarging. | Shimmer and stair-steps on slow moves and pull-backs | The area is enlarged 4 times before the window is cut, so positions are a quarter of a pixel (`--smooth 4`, the default). |
 
-Two more causes were found only after the owner said "terrible" and then "still too choppy":
+The other two are harder to find, because stills of the result look fine:
 
 | Cause | What it looked like | The fix |
 |---|---|---|
