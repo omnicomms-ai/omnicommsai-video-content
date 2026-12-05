@@ -135,10 +135,9 @@ async function withYuNet(ort, input, fps, sure) {
       });
       if (!overlaps) kept.push(b);
     }
-    if (!kept.length) { out.push(null); continue; }
-    const big = kept.reduce((a, b) => (b.h > a.h ? b : a));
     // Back from the 640 x 640 picture to shares of the real frame: take the bars off, then divide.
-    out.push({ x: +((big.cx - ox) / cw).toFixed(4), y: +((big.cy - oy) / ch).toFixed(4), h: +(big.h / ch).toFixed(4), eyeY: +((big.eyeY - oy) / ch).toFixed(4) });
+    // EVERY face is kept, largest first, so a shot of two people can be framed for each of them.
+    out.push(kept.sort((a, b) => b.h - a.h).map((f) => ({ x: +((f.cx - ox) / cw).toFixed(4), y: +((f.cy - oy) / ch).toFixed(4), w: +(f.w / cw).toFixed(4), h: +(f.h / ch).toFixed(4), eyeY: +((f.eyeY - oy) / ch).toFixed(4) })));
   }
   return out;
 }
@@ -228,6 +227,25 @@ async function withPico(input, fps, sure) {
 /* ------------------------------------------------------------------ entry */
 
 /**
+ * EVERY face in each sampled frame of a video, largest first.
+ *
+ * What: the same detection as detectFaces, without throwing away all but one.
+ * Why:  a wide shot of two people talking holds two subjects. To give each
+ *       their own half of a stacked clip, both have to be found.
+ * Only YuNet finds more than one face. With the last-resort detector each
+ * frame has at most one.
+ *
+ * @returns {Promise<{ engine: "yunet"|"pico", frames: Array<Array<Face & { w?: number }>> }>} one list per frame, in order
+ */
+export async function detectAllFaces(input, fps = 5, engine = "auto") {
+  const ort = engine === "pico" ? null : loadRuntime();
+  if (engine === "yunet" && !ort) throw new Error("YuNet was asked for, but onnxruntime-node was not found. Install it into the folder named by OCAI_SKILL_CACHE (see the top of detect-faces.mjs).");
+  if (ort) return { engine: "yunet", frames: await withYuNet(ort, input, fps, 0.7) };
+  const one = await detectFaces(input, fps, "pico");
+  return { engine: "pico", frames: one.faces.map((f) => (f ? [f] : [])) };
+}
+
+/**
  * The largest face in each sampled frame of a video.
  *
  * @param {string} input  the video
@@ -238,7 +256,7 @@ async function withPico(input, fps, sure) {
 export async function detectFaces(input, fps = 5, engine = "auto") {
   const ort = engine === "pico" ? null : loadRuntime();
   if (engine === "yunet" && !ort) throw new Error("YuNet was asked for, but onnxruntime-node was not found. Install it into the folder named by OCAI_SKILL_CACHE (see the top of detect-faces.mjs).");
-  if (ort) return { engine: "yunet", faces: await withYuNet(ort, input, fps, 0.7) };
+  if (ort) return { engine: "yunet", faces: (await withYuNet(ort, input, fps, 0.7)).map((all) => all[0] ?? null) };
   if (engine === "auto") console.error("detect-faces: onnxruntime-node was not found, so the last-resort detector (pico) is being used. It only finds faces turned toward the camera. To use YuNet: node scripts/setup-face-runtime.mjs \"$OCAI_SKILL_CACHE\"   (and keep OCAI_SKILL_CACHE set)");
   /* 5, not the 50 pico's own demo uses: that demo adds up five frames' hits
      before deciding, and this looks at one frame at a time. Measured on a

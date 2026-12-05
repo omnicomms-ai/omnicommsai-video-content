@@ -19,6 +19,11 @@ git -C video/omnicommsai-video-content checkout v1.0.0     # inside a clone of o
 
 A change to where a default puts things on screen (a tile, a caption, a logo) is treated as at least MINOR and is always listed here with the old and new numbers, because it changes how your clips look.
 
+## v1.2.0
+
+- **Two people in one wide shot.** New `scripts/two-up.mjs` finds both faces, follows each with its own camera path, and writes a stacked vertical clip with one person in each half. The two paths are kept beside the output as keyframe files. `detect-faces.mjs` gains `detectAllFaces`, which returns every face in a frame, largest first.
+- **One camera path for one person or two.** The fill, smooth, hold and glide steps moved out of `track.mjs` into `scripts/camera-path.mjs`, which `two-up.mjs` also uses. `track.mjs` takes the same arguments and writes the same keyframes as before.
+
 ## v1.1.0
 
 - **New preview styles.** `preview-safe-zones.mjs --style hatch|blur|plain`. `blur` shows the picture behind the app's controls blurred and darkened with an edge line; `plain` shows the controls alone.

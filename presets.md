@@ -74,7 +74,7 @@ Two sources, one above the other, half each.
 └────────────┘
 ```
 
-- **Use for:** a person explaining something that is on screen; an interview with two cameras; a reaction.
+- **Use for:** a person explaining something that is on screen; an interview with two cameras; a reaction; and **a conversation filmed as ONE wide shot of two people.** For that last case, `node scripts/two-up.mjs wide.mp4 out.mp4` finds both faces and gives each person a half, so nothing has to be cropped by hand. Each half follows its person as they lean in or sit back (a hold, then a glide, the same camera path `track.mjs` writes). Seat the two people far enough apart that there is clear space between them, or each window shows the other's shoulder.
 - **Measurements:** each half 1080 x 960, cropped from its source at 9:8.
 - **Watch for:** the lower half loses its bottom 420 px to the app. Put the source that matters less there, or use preset 3.
 

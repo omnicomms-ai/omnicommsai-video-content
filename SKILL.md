@@ -122,6 +122,8 @@ Three scripts do the moving window from the command line:
 | `node scripts/track.mjs in.mp4 keyframes.json` | Finds the face on small frames, smooths the path, writes keyframes |
 | `node scripts/reframe.mjs in.mp4 out.mp4 keyframes.json` | Moves a crop window along the keyframes with Bezier easing; ffmpeg renders it |
 | `node scripts/detect-faces.mjs in.mp4` | The face detector `track.mjs` calls. Runs on Linux, macOS and Windows, on a processor alone |
+| `node scripts/two-up.mjs wide.mp4 out.mp4` | For a wide shot of TWO people: finds both faces and writes a stacked clip, one person in each half (layout 2). Each half follows its own person with the same hold-then-glide camera path as `track.mjs`, and never crosses to the other person's side. The two paths are kept beside the output as keyframe files, so one can be changed and that half rendered again. `--plan` writes the paths and renders nothing |
+| `scripts/camera-path.mjs` | Not run by hand: the shared step that turns where a face was seen into a camera path (fill misses, smooth, hold inside a dead zone, glide out). `track.mjs` and `two-up.mjs` both use it, so one person and two are followed the same way |
 
 `reframe.mjs` needs the shared animation library in the sibling folder `omnicommsai-video-motion` (the eases by name, throw, overlap). The two folders must sit side by side.
 

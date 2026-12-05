@@ -13,6 +13,8 @@ Published by [OmniCommsAI](https://omnicomms.ai), free under the MIT license. It
 | `scripts/reframe.mjs` | Moves a crop window along keyframes with named eases, at 60 frames a second with motion blur |
 | `scripts/track.mjs` | Finds a face on small frames and writes the keyframes that follow it |
 | `scripts/detect-faces.mjs` | The face detector `track.mjs` calls: YuNet, with pico as a last resort. Runs anywhere |
+| `scripts/two-up.mjs` | For one wide shot of two people: finds both faces, follows each, and writes a stacked vertical clip with one person in each half |
+| `scripts/camera-path.mjs` | The shared step that turns face positions into a hold-then-glide camera path, used by `track.mjs` and `two-up.mjs` |
 | `platforms.json` | What each app (Instagram, TikTok) covers of a vertical video, measured, and where the captions and logo go because of it |
 | `scripts/preview-safe-zones.mjs` | Shows a still of a clip under an app's own controls, with the safe area hatched and outlined |
 | `scripts/models/` | The two face models (230 KB and 240 KB). `scripts/THIRD_PARTY.md` has their licenses |
