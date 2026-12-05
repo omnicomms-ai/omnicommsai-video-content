@@ -195,6 +195,7 @@ Before making any captions, ask these. Keep it to one short message.
 1. **Do you have a brand style guide, or a font and colors you already use?** If yes, get it and use it: their font file, their colors, their logo. Their direction wins over everything below.
 2. **One line of captions at a time, or two?** Two is the most there will ever be.
 3. **Do you want your logo on the clip, and what is your account handle?** The handle is written exactly as they give it.
+4. **Which platforms is this clip for?** Instagram, TikTok, both, others. Each app covers a different part of the frame, so the margins come from that platform's profile (`platforms.json`). For a clip going everywhere, use the `everywhere` profile. A boosted post or an ad needs far more room at the bottom: ask if it will be one.
 
 If they have already said how they want it (a font, a weight, a color, a size, a place), do not ask: do what they said.
 
@@ -209,8 +210,10 @@ If they have already said how they want it (a font, a weight, a color, a size, a
 - **Beside a face tile, not under or over it:** in the FaceTime layout the captions sit on the opposite side from the tile, level with its top, against the edge.
 - **Never over a face.** If a caption would cross a mouth or eyes, move the caption, not the face. Check a still at the tightest moment of any punch-in.
 - **One or two lines, never three.** Two to four words a line, the word being said highlighted. A longer sentence is two caption screens.
-- **Centered on the safe area** (x = 505 on a 1080 wide frame), not on the frame, and never in the top 220, bottom 420 or right 130 px.
-- **The logo is a small icon, top left:** 96 px across, 200 px down, 60 px in. It is never more than 130 px (12% of the width) unless the owner asks for larger. The owner may override its size and place; say so if their choice puts it under the app's own controls.
+- **Centered on the safe area** (x = 505 on a 1080 wide frame), not on the frame, and inside the margins of the platform the clip is for. The margins differ a great deal: Instagram covers 193 px at the bottom of an ordinary post, a boosted one 420.
+- **The logo is a small icon, top left,** 96 px across, at the place that platform's profile gives: beside the back arrow on Instagram, under the search bar on TikTok. Never on top of an app's control. It is never more than 130 px (12% of the width) unless the owner asks for larger. The owner may override its size and place; say so if their choice puts it under the app's own controls.
+- **Show every sample inside the app.** Before sending a still or a contact sheet of a vertical clip, run `scripts/preview-safe-zones.mjs` on it for each platform, so the owner sees the clip under that app's controls with the safe area marked. They should never have to imagine where the buttons fall.
+- **Know how much room is left, and say it in percent.** The defaults leave room. When an owner asks for the captions lower or the logo higher, `presets.md` ("How much further things can be pushed") and the preview script both give the limit. Tell them, for example, "the captions can go about 4% lower before they reach your account name," then make the change and show the preview again.
 - **The handle is a small pill under the captions,** in a plain face, the same in every theme.
 - **One position per series.** The same places on every clip are what make a set of clips look like one brand's.
 

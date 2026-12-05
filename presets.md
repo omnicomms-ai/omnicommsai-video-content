@@ -567,7 +567,79 @@ Where the words, the logo and the account handle go in each layout. `SKILL.md` h
 
 Legend: `≡` captions, `◉` logo, `(@name)` the handle as a pill, `░` covered by the app, `▒` blurred fill.
 
+### Platform profiles: the margins are not the same in every app
+
+Each app draws its controls in different places and takes a different amount of the frame. Placing everything by one worst-case set of margins wastes room the clip could have used. So the margins come from a profile for the platform the clip is going to. The numbers live in `platforms.json`.
+
+Measured from captures of each app's own interface on a 1080 x 1920 frame, with a one-line caption on the post:
+
+| | Instagram Reels | TikTok | Boosted Instagram post or ad |
+|---|---|---|---|
+| Top | 214 px | 132 px | 220 px |
+| Bottom | 193 px | 176 px | 420 px |
+| Button column, width | 153 px | 126 px | 130 px |
+| Button column, starts | 1113 px down | 803 px down | the full height |
+| Top corners | A back arrow top left, search top right | A search bar right across | Not measured |
+| Measured here | Yes | Yes | No: published guidance |
+
+```
+   Instagram Reels                 TikTok
+┌────────────────────┐      ┌────────────────────┐
+│░░ status bar ░░░░░░│      │░‹░( search      )░░│ 132
+│░‹░ ◉ ░░░░░░░░░░░⌕░░│ 214  │ ◉                  │
+│                    │      │                    │
+│                    │      │                    │
+│                    │      │                  ░░│ 803
+│                    │      │                  ░░│
+│                  ░░│ 1113 │                  ░░│
+│                  ♥░│      │                  ♥░│
+│                  ✉░│      │                  ✉░│
+│                  ➦░│      │                  ➦░│
+│░ name  Follow ░░░░░│ 1727 │░ @name ░░░░░░░░░░░░│ 1744
+│░ caption ░░░░░░░░░░│      │░ caption ░░░░░░░░░░│
+└────────────────────┘      └────────────────────┘
+```
+
+What that changes:
+
+- **The bottom is much shorter than the old rule said.** 420 px is the figure for boosted posts and ads, where a button sits. An ordinary post leaves more than twice the room, so captions can sit lower, away from the face.
+- **The button column does not run the full height.** Above where it starts, the right side of the frame is free.
+- **The top is not a solid band on Instagram.** Only its two corners are used. The logo goes to the RIGHT of the back arrow and level with it (190 across, 142 down), never on top of it. On TikTok the search bar is a solid band, so the logo goes under it in the top left corner (60 across, 200 down).
+- **A longer caption on the post makes the bottom block taller.** One extra line is about 50 px. If the owner writes long captions, leave that much more.
+- **YouTube Shorts and Facebook Reels are a best guess.** Their profiles (`youtube-shorts`, `facebook-reels`) and the pictures of their controls in `overlays/` are our own drawings of how those apps are generally laid out, not captures. Both guess a much taller bottom block than Instagram or TikTok (344 and 372 px), so captions placed for Instagram land on it. Say "best guess" whenever one is used, and replace it with a measured capture as soon as the owner can give a screenshot of the app playing a plain video.
+
+**One clip for every platform** uses the `everywhere` profile: the worst of each measured app. It costs a little room and is right on all of them.
+
+#### Show the owner the clip inside the app
+
+Before any render, lay the app's controls over a still of the clip and show that:
+
+```bash
+node scripts/preview-safe-zones.mjs still.png preview.png --platform instagram
+```
+
+It draws a hot pink hatch over every part of the frame the app covers, a line along each edge of the safe area, and the app's own controls on top. Pink because it is almost never in footage or in an app's controls, so it shows on a dark room and a white screen alike; `--color ffd24a` (or any color) changes it. It needs only ffmpeg, so it runs on any machine, a Linux cloud computer included. This is the picture to send with a sample: the owner sees at once whether a caption is clear of the buttons, and how much room is left. Make one per platform the clip is going to.
+
+- The picture of the app's controls is another project's file (Remotion's safe-zone overlay). The script fetches it the first time and keeps it in the cache folder. It is not part of this skill and must not be copied into it. With no network, the hatch and lines are drawn alone.
+- `node scripts/preview-safe-zones.mjs --measure <interface.png>` reads the margins back out of an interface picture. Use it to check `platforms.json` when an app changes its layout, and to add a new platform.
+
+#### How much further things can be pushed
+
+The default placements leave room on purpose. When an owner asks for the logo higher or the captions lower, this is how far each can go before touching the app's controls:
+
+| | Default | As far as it goes | Room left |
+|---|---|---|---|
+| Captions and pill end, Instagram | about 1634 px down | 1703 | 69 px lower: 3.6% of the frame's height |
+| Captions and pill end, TikTok | about 1634 px down | 1720 | 86 px lower: 4.5% |
+| Logo's top edge, Instagram | 142 | 118 | 24 px higher: 1.3% |
+| Logo's top edge, TikTok | 200 | 150 | 50 px higher: 2.6% |
+| Boosted Instagram post | end by 1476 | 1476 | none: the button needs the room |
+
+Give the owner these as percentages when they ask ("the captions can go about 4% lower before they reach your account name"), make the change, and show the preview again. The preview script prints both limits for the platform every time it runs.
+
 ### The map
+
+The map below is the general shape. Its numbers (220, 1500, 950) are the cautious ones for a boosted post; for an ordinary post take them from the platform's profile above.
 
 ```
         1080 px
@@ -674,10 +746,10 @@ Pixels down a 1080 x 1920 frame. "Top" is where the first caption line starts.
 
 | Layout | Captions | Handle pill | Why there |
 |---|---|---|---|
-| 1 Punch-In | Top at about 1200, centered on x = 505 | Under the captions | On the chest, under the chin, never across the mouth or eyes |
+| 1 Punch-In | Top at about 1400, centered on x = 505 (1200 for a boosted post) | Under the captions | Low on the chest, well clear of the chin, ending just above the app's own caption |
 | 2 Stack A over B | Riding the dividing line at 960: top at about 860 | Under the captions | The line is dead space between the speaker and the content |
 | 3 Stack 40 / 60 | Riding the dividing line at 768: top at about 670 | Under the captions | Same; the line is higher |
-| 4 FaceTime Inset | Left column, 60 to 600 across; top at 1000, level with the tile's top; left-aligned | Under the captions, left | Opposite the tile, lined up with it, so the two read as a pair |
+| 4 FaceTime Inset | Left column, 60 to 600 across; top at about 1405, so the block ends level with the tile's bottom; left-aligned | Under the captions, left | Opposite the tile and low beside it, so the two read as a pair and the content above stays clear |
 | 5 Blurred Fill | In the lower blur band: top at about 1290 | Under the captions, in the same band | The blur bands are free space; the picture stays clean |
 | 6 Screen + Face Circle | Under the circle: top at about 1230 | Beside the face circle, as a name tag | A handle next to a face says who is speaking |
 | 7 Card On Brand Ground | Just under the card: top at about 1250 | Under the captions | Close to the clip they belong to |
@@ -686,7 +758,9 @@ Pixels down a 1080 x 1920 frame. "Top" is where the first caption line starts.
 | 10 Quote Card | None. The quote is the caption | The name line under the quote | Two sets of words would compete |
 | 11 Wide (16:9) | Lower third, across the full width, inside a 5% margin | Under the captions | The standard place on a wide video |
 
-**The logo is top left in every layout:** 200 px down, 60 px in.
+**The logo is top left in every layout,** at the place the platform's profile gives: beside the back arrow on Instagram (190 across, 142 down), under the search bar on TikTok (60 across, 200 down).
+
+**In the FaceTime layout the app's buttons sit on the tile's right edge** on both apps, because the tile is deliberately close to the edge. The face stays clear when it is in the left two thirds of the tile. If an owner wants the tile fully clear of the buttons, move it about 100 px further in from the right; show both in the preview and let them choose.
 
 ### Rules that apply to all of them
 

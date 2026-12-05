@@ -1,0 +1,76 @@
+{
+  "_about": "What each app draws over a 1080 x 1920 vertical video, and where captions, the logo and a face tile go because of it. Numbers are pixels. 'covered' is measured from a capture of the app's own interface with a one-line caption; a longer caption on the post makes the bottom block taller. Measured 2026-12-05. Apps change: re-measure with scripts/preview-safe-zones.mjs --measure when an overlay is updated.",
+  "frame": { "width": 1080, "height": 1920 },
+  "platforms": {
+    "instagram": {
+      "name": "Instagram Reels",
+      "measured": true,
+      "covered": { "top": 214, "bottom": 193, "railWidth": 153, "railFrom": 1113 },
+      "topCorners": "A back arrow sits in the top left corner (about 120 to 160 across, 170 to 210 down) and a search icon in the top right. Between them the top band is clear below the phone's status bar (about 110 down).",
+      "logo": { "left": 190, "top": 142, "size": 96, "why": "To the right of the back arrow and level with it, not on top of it." },
+      "captionFloor": 1703,
+      "logoCeiling": 118,
+      "overlay": "https://remotion.media/elements/social-safe-zones/instagram-reels-interface-v3.png"
+    },
+    "tiktok": {
+      "name": "TikTok",
+      "measured": true,
+      "covered": { "top": 132, "bottom": 176, "railWidth": 126, "railFrom": 803 },
+      "topCorners": "A back arrow and a search bar run across the top, ending about 132 down. Below that the top left corner is clear.",
+      "logo": { "left": 60, "top": 200, "size": 96, "why": "Under the search bar, in the clear top left corner." },
+      "captionFloor": 1720,
+      "logoCeiling": 150,
+      "overlay": "https://remotion.media/elements/social-safe-zones/tiktok-interface.png"
+    },
+    "youtube-shorts": {
+      "name": "YouTube Shorts (best guess)",
+      "measured": false,
+      "covered": { "top": 187, "bottom": 344, "railWidth": 150, "railFrom": 930 },
+      "topCorners": "Our own drawing, not a capture: a back arrow top left and three small controls top right; five buttons and a sound tile down the right; the channel, a Subscribe button, a two-line title and a sound line at the bottom. Replace with a measured capture.",
+      "logo": { "left": 60, "top": 210, "size": 96, "why": "Under the top controls, in the top left corner." },
+      "captionFloor": 1552,
+      "logoCeiling": 195,
+      "overlay": "overlays/youtube-shorts.png"
+    },
+    "facebook-reels": {
+      "name": "Facebook Reels (best guess)",
+      "measured": false,
+      "covered": { "top": 187, "bottom": 372, "railWidth": 150, "railFrom": 1040 },
+      "topCorners": "Our own drawing, not a capture: a back arrow and a label top left, two controls top right; four buttons and a sound tile down the right; a name and Follow button, two caption lines, a sound line and a comment field at the bottom. Replace with a measured capture.",
+      "logo": { "left": 60, "top": 210, "size": 96, "why": "Under the top controls, in the top left corner." },
+      "captionFloor": 1524,
+      "logoCeiling": 195,
+      "overlay": "overlays/facebook-reels.png"
+    },
+    "instagram-boosted": {
+      "name": "Instagram, boosted post or ad",
+      "measured": false,
+      "covered": { "top": 220, "bottom": 420, "railWidth": 130, "railFrom": 0 },
+      "topCorners": "Published guidance for boosted Reels, not measured here. A call-to-action button takes the extra room at the bottom.",
+      "logo": { "left": 60, "top": 240, "size": 96, "why": "Below the published top band." },
+      "captionFloor": 1476,
+      "logoCeiling": 220,
+      "overlay": null
+    },
+    "everywhere": {
+      "name": "Every platform (one clip posted to all)",
+      "measured": false,
+      "covered": { "top": 214, "bottom": 193, "railWidth": 153, "railFrom": 803 },
+      "topCorners": "The worst of each measured app: Instagram's corners and top band, TikTok's taller button rail.",
+      "logo": { "left": 190, "top": 200, "size": 96, "why": "Clear of Instagram's back arrow and of TikTok's search bar at once." },
+      "captionFloor": 1703,
+      "logoCeiling": 150,
+      "overlay": null
+    }
+  },
+  "bestGuessOnly": ["youtube-shorts", "facebook-reels"],
+  "_fields": {
+    "covered.top": "Rows from the top that hold the app's own controls.",
+    "covered.bottom": "Rows from the bottom that hold the account name, caption and sound.",
+    "covered.railWidth": "Width of the column of buttons down the right side.",
+    "covered.railFrom": "How far down that column starts. Above it the right side is clear.",
+    "captionFloor": "The lowest a caption block (with its handle pill) may END: 24 px above the app's bottom block.",
+    "logoCeiling": "The highest the logo's top edge may go.",
+    "overlay": "Where a picture of the app's interface can be fetched for previews. It is another project's file (Remotion's), fetched when needed and kept in the cache folder; it is not part of this skill."
+  }
+}
