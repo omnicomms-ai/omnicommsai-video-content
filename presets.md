@@ -561,6 +561,184 @@ The detector runs on Linux, macOS and Windows on a processor alone. It uses YuNe
 
 ---
 
+## Captions, the logo and the handle
+
+Where the words, the logo and the account handle go in each layout. `SKILL.md` has the questions to ask first and the rules; this is the placement.
+
+Legend: `≡` captions, `◉` logo, `(@name)` the handle as a pill, `░` covered by the app, `▒` blurred fill.
+
+### The map
+
+```
+        1080 px
+┌────────────────────┐ 0
+│░░ app: tabs ░░░░░░░│
+│ ◉ ░░░░░░░░░░░░░░░░░│ 200   logo: 200 down, 60 in
+│                  ░░│
+│   the picture.   ♥░│        nothing is written across
+│   keep it clear  ✉░│        the middle of a picture
+│                  ➦░│
+│                  ░░│
+│  ≡≡≡≡≡≡≡≡≡≡≡≡≡≡  ░░│ 1150  captions: low, two lines at most,
+│   ≡≡≡≡≡≡≡≡≡≡≡    ░░│        centered on x = 505
+│     (@name)      ░░│ 1450  handle pill, under the captions
+│░ @name  caption ░░░│ 1500
+│░ ♪ sound ░░░░░░░░░░│
+│░░░░░░░░░░░░░░░░░░░░│ 1920
+└────────────────────┘
+  60              950
+```
+
+- **Captions are centered on the safe area, not the frame.** The app's buttons take the right 130 px, so the middle of the usable picture is x = 505, not 540.
+- **Never across the middle of a picture.** Captions in the middle of a shot cover the thing being shown. They go low, on the chest.
+- **The one exception: a stacked layout.** Where two clips meet, the dividing line IS in the middle of the frame, and the captions ride it. That line is dead space, and the words sit between the speaker and what they are talking about.
+
+### Per layout
+
+```
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│ ◉           ░│  │ ◉           ░│  │ ◉           ░│  │ ◉           ░│
+│    ╭────╮   ░│  │   A: you    ░│  │   A: you    ░│  │  B: content ░│
+│    │face│   ░│  │             ░│  │             ░│  │             ░│
+│    ╰────╯   ░│  │             ░│  │ ≡≡≡≡≡≡≡≡≡≡≡ ░│  │             ░│
+│   shoulders ░│  │ ≡≡≡≡≡≡≡≡≡≡≡ ░│  │  ≡≡≡≡≡≡≡≡   ░│  │             ░│
+│  ≡≡≡≡≡≡≡≡≡  ░│  │ ≡≡≡≡≡≡≡≡≡   ░│  │   (@name)   ░│  │ ≡≡≡≡≡≡ ┌────┐│
+│   ≡≡≡≡≡≡≡   ░│  │   (@name)   ░│  │  B: screen  ░│  │ ≡≡≡≡   │ A  ││
+│   (@name)   ░│  │  B: screen  ░│  │             ░│  │ (@name)│    ││
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░└────┘│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+└──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
+ 1 Punch-In        2 Stack A over B  3 Stack 40 / 60   4 FaceTime Inset
+   low, on the       riding the        riding the        opposite the tile,
+   chest             dividing line     dividing line     level with its top
+```
+
+```
+┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│▒◉▒▒▒▒▒▒▒▒▒▒▒░│  │ ◉  title    ░│  │ ◉           ░│  │ ◉           ░│
+│▒▒ title ▒▒▒▒░│  │  B: screen  ░│  │  HEADLINE   ░│  │  B: content ░│
+│▒▒▒▒▒▒▒▒▒▒▒▒▒░│  │             ░│  │  two lines  ░│  │             ░│
+│ whole 16:9  ░│  │             ░│  │ ┌─────────┐ ░│  │             ░│
+│ picture     ░│  │ ╭──╮        ░│  │ │  clip   │ ░│  │    ╭────╮   ░│
+│             ░│  │ │A │(@name) ░│  │ └─────────┘ ░│  │    │ A  │   ░│
+│             ░│  │ ╰──╯        ░│  │  ≡≡≡≡≡≡≡≡≡  ░│  │  ≡≡≡≡≡≡≡≡≡  ░│
+│▒ ≡≡≡≡≡≡≡≡≡ ▒░│  │  ≡≡≡≡≡≡≡≡≡  ░│  │   (@name)   ░│  │   (@name)   ░│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+└──────────────┘  └──────────────┘  └──────────────┘  └──────────────┘
+ 5 Blurred Fill    6 Screen + Face   7 Card On Brand   8 Green Screen
+   in the lower      Circle: under     Ground: under     Over Content: on
+   blur band         the circle        the card          the chest
+```
+
+```
+┌──────────────┐  ┌──────────────┐
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│ ◉           ░│  │ ◉           ░│
+│   A: you    ░│  │   A: you    ░│
+│ ≡≡≡≡≡≡≡≡≡≡≡ ░│  │             ░│
+│  ≡≡≡≡≡≡≡≡   ░│  │             ░│
+│   (@name)   ░│  │  "The line  ░│
+│   B         ░│  │  they are   ░│
+│             ░│  │  saying     ░│
+│   C         ░│  │   @name     ░│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░░│  │░░░░░░░░░░░░░░│
+└──────────────┘  └──────────────┘
+ 9 Triple Stack    10 Quote Card
+   riding the        the quote is
+   first line        the caption
+```
+
+```
+┌──────────────────────────────────────┐
+│ ◉ ▒▒▒▒▒▒▒▒▒▒▒┌──────────┐▒▒▒▒▒▒▒▒▒▒▒▒│
+│▒▒▒▒▒▒▒▒▒▒▒▒▒▒│          │▒▒▒▒▒▒▒▒▒▒▒▒│
+│▒▒▒▒▒▒▒▒▒▒▒▒▒▒│  whole   │▒▒▒▒▒▒▒▒▒▒▒▒│
+│▒▒▒▒▒▒▒▒▒▒▒▒▒▒│  9:16    │▒▒▒▒▒▒▒▒▒▒▒▒│
+│▒▒▒▒▒▒ ≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡ ▒▒▒▒▒▒│
+│▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒ (@name) ▒▒▒▒▒▒▒▒▒▒▒▒▒▒│
+│▒▒▒▒▒▒▒▒▒▒▒▒▒▒└──────────┘▒▒▒▒▒▒▒▒▒▒▒▒│
+└──────────────────────────────────────┘
+ 11 Blurred Fill, Wide (16:9): lower third, inside a 5% margin
+```
+
+### The numbers
+
+Pixels down a 1080 x 1920 frame. "Top" is where the first caption line starts.
+
+| Layout | Captions | Handle pill | Why there |
+|---|---|---|---|
+| 1 Punch-In | Top at about 1200, centered on x = 505 | Under the captions | On the chest, under the chin, never across the mouth or eyes |
+| 2 Stack A over B | Riding the dividing line at 960: top at about 860 | Under the captions | The line is dead space between the speaker and the content |
+| 3 Stack 40 / 60 | Riding the dividing line at 768: top at about 670 | Under the captions | Same; the line is higher |
+| 4 FaceTime Inset | Left column, 60 to 600 across; top at 1000, level with the tile's top; left-aligned | Under the captions, left | Opposite the tile, lined up with it, so the two read as a pair |
+| 5 Blurred Fill | In the lower blur band: top at about 1290 | Under the captions, in the same band | The blur bands are free space; the picture stays clean |
+| 6 Screen + Face Circle | Under the circle: top at about 1230 | Beside the face circle, as a name tag | A handle next to a face says who is speaking |
+| 7 Card On Brand Ground | Just under the card: top at about 1250 | Under the captions | Close to the clip they belong to |
+| 8 Green Screen | On the speaker's chest: top at about 1260 | Under the captions | Below the face, above the app's own caption |
+| 9 Triple Stack | Riding the first dividing line at 640: top at about 540 | Under the captions | Next to the speaker; the bottom band is partly under the app |
+| 10 Quote Card | None. The quote is the caption | The name line under the quote | Two sets of words would compete |
+| 11 Wide (16:9) | Lower third, across the full width, inside a 5% margin | Under the captions | The standard place on a wide video |
+
+**The logo is top left in every layout:** 200 px down, 60 px in.
+
+### Rules that apply to all of them
+
+- **Never over a face.** If the caption line would cross the mouth or eyes, move the caption, not the face.
+- **A seam beats open picture.** In any stacked layout the join between two clips is the best place for captions.
+- **Two lines at most, two to four words at a time,** the word being said highlighted, no wider than about 860 px.
+- **The logo stays small:** an icon of about 96 px, top left, slightly transparent if it sits over picture. The account name is not set beside it; it is the pill under the captions.
+- **One brand position per series.** The logo top left and the pill under the captions on every clip is what makes a series recognizable. The two exceptions are where the layout already has a better home for the handle: beside the face circle (6), and as the name line under the quote (10).
+
+### Fitting the captions to the shot
+
+- **Two lines at most, short.** Two to four words a line. A sentence that needs three lines is two caption screens.
+- **Width:** no wider than 860 px, centered on x = 505. In the FaceTime layout, no wider than 540 px.
+- **Size by the room there is:** about 74 px in a full-width layout, about 54 px in the FaceTime column. If a line does not fit, break the caption sooner; do not shrink the type until it is hard to read.
+- **A punch-in moves the chin.** A caption line that sat on the chest at the wide framing lands across the chin when the shot punches in. When a clip punches in, either frame the punch so the chin stays above the caption line, or drop the captions lower for those seconds. Check a still at the tightest moment.
+- **Never over a face.** If a caption would cross a mouth or eyes, move the caption.
+
+### Caption themes
+
+Start every job with the first theme unless the owner has given a style of their own. Offer the others as a sheet of stills on the owner's own footage when they want to see something else: most people do not know what they want until they see it.
+
+| Theme | Type | Words | The word being said | Use for |
+|---|---|---|---|---|
+| **1. Brand Bold** (the default) | The brand's own display face, bold. If the brand has none, a heavy system sans | White, with a 12 px dark outline and a soft shadow | The brand's accent color or gradient | Everything, until told otherwise |
+| **2. Classic** | Heavy system sans | White, with a 12 px black outline | Yellow (`#ffe14a`) | A neutral look when the brand face is hard to read small |
+| **3. Block** | Bold system sans | White, each line on its own dark rounded block | The brand accent | Busy or bright pictures where an outline is not enough |
+| **4. Pop** | Heavy system sans, capitals | Yellow (`#ffe14a`), with a 14 px black outline | White | Loud, fast, high-energy clips |
+
+The handle pill is the same in every theme: plain system sans, 30 px, semi-bold, white on a dark translucent rounded pill, 18 px under the captions. It is deliberately quiet so it never competes with the words.
+
+All four keep the same positions, sizes and two-line rule. A theme changes how the words look, never where they sit.
+
+### The logo
+
+| | Default | Limit | 
+|---|---|---|
+| Size | 96 px across (about 9% of the frame's width) | Never more than 130 px (12%) unless the owner asks |
+| Place | Top left: 200 px down, 60 px in | |
+| Shape | The brand's own icon or tile, rounded if it is a tile, with a soft shadow | Never stretched or recolored |
+
+- **The owner can override any of these.** If they give a size or a place, use theirs and say when it puts the logo under the app's own controls.
+- 200 px is just inside the band where apps put their tabs. The top left corner is usually clear there. If the owner's app shows a button in that corner, use 240.
+- The logo is an icon, not the full wordmark. A wordmark at this size cannot be read; the handle pill carries the name.
+
+### Making them
+
+Captions, the pill and the logo are drawn as type over a transparent background (an HTML page rendered to an image, the way the `rendering-html-to-image` skill does it) and laid over the clip with ffmpeg's `overlay`. Type drawn this way is exact, uses the brand's real font file, and looks the same on every machine.
+
+This skill does not yet have a script that takes a transcript with word timings and burns the captions in. Until it does: get the words and their timings from a speech-to-text tool, group them into screens of one or two short lines, render each screen as an image, and overlay each for its own stretch of time.
+
+---
+
 ## Choosing between them
 
 | The footage is | Use |

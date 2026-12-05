@@ -100,7 +100,7 @@ Pace: fast enough that the owner says "almost right" and not "too slow". Expect 
 
 - **One idea per clip.** If it needs a setup from earlier in the recording, it is not a clip.
 - **Starts on the face, mid-thought,** with the hook in the first two seconds.
-- **Burned-in captions,** two to four words at a time, in the safe area, the current word highlighted.
+- **Burned-in captions,** one or two short lines at a time, the current word highlighted, placed where that layout puts them (see "Captions, the logo and the handle").
 - **A layout from `presets.md`,** and a change of layout or a punch-in every two to three seconds.
 - **Ends on the point,** not on a sign-off. A cut that loops back to the first frame is better than a fade.
 - **No logo sting at either end.** The logo is a small mark held in a corner (see below).
@@ -184,13 +184,43 @@ The layouts:
 
 Before cropping, take a still and find where the subject actually is across the wide frame. People are rarely in the exact middle.
 
+## Captions, the logo and the handle
+
+Captions are not optional on a short clip: most are watched with the sound off. Where they sit matters as much as what they say, and it is different in every layout. `presets.md` ("Captions, the logo and the handle") has the drawing and the numbers for each one.
+
+### Ask first, briefly
+
+Before making any captions, ask these. Keep it to one short message.
+
+1. **Do you have a brand style guide, or a font and colors you already use?** If yes, get it and use it: their font file, their colors, their logo. Their direction wins over everything below.
+2. **One line of captions at a time, or two?** Two is the most there will ever be.
+3. **Do you want your logo on the clip, and what is your account handle?** The handle is written exactly as they give it.
+
+If they have already said how they want it (a font, a weight, a color, a size, a place), do not ask: do what they said.
+
+### Then start with good, and show it
+
+**If the owner has no style of their own, do not ask them to design one. Start with the default theme (Brand Bold) and show it on a still of their own footage.** Most people do not know what they want until they see it. If they want to see something else, show the other themes side by side on the same still and let them pick by name, the way a phone app lets you cycle through caption styles. A theme changes how the words look, never where they sit.
+
+### The rules
+
+- **Never across the middle of a picture.** Captions go low, on the speaker's chest. Words in the middle of a shot cover the thing being shown.
+- **The exception is a stacked layout:** where two clips meet, the captions ride the dividing line, even though that line is in the middle of the frame.
+- **Beside a face tile, not under or over it:** in the FaceTime layout the captions sit on the opposite side from the tile, level with its top, against the edge.
+- **Never over a face.** If a caption would cross a mouth or eyes, move the caption, not the face. Check a still at the tightest moment of any punch-in.
+- **One or two lines, never three.** Two to four words a line, the word being said highlighted. A longer sentence is two caption screens.
+- **Centered on the safe area** (x = 505 on a 1080 wide frame), not on the frame, and never in the top 220, bottom 420 or right 130 px.
+- **The logo is a small icon, top left:** 96 px across, 200 px down, 60 px in. It is never more than 130 px (12% of the width) unless the owner asks for larger. The owner may override its size and place; say so if their choice puts it under the app's own controls.
+- **The handle is a small pill under the captions,** in a plain face, the same in every theme.
+- **One position per series.** The same places on every clip are what make a set of clips look like one brand's.
+
 ## Logo placement
 
 | Where | Rule |
 |---|---|
 | **16:9, during the video** | Top left or top right, inside a 5% margin, no wider than 8% of the frame, at 60 to 80% opacity. Never over a face or over on-screen words. |
 | **16:9, at the end** | Centered, large, alone on the brand's ground, with one line under it. This is the only place it is big. |
-| **9:16** | Top left, below the top 220 px and inside a 60 px side margin, no wider than 16% of the frame. Never bottom right (app buttons) and never in the bottom 420 px (app caption). |
+| **9:16** | An icon, top left: 96 px across (never more than 130 px unless the owner asks), 200 px down and 60 px in. Never bottom right (app buttons) and never in the bottom 420 px (app caption). The account handle is not set beside it: it is a pill under the captions. |
 | **On a light background** | The dark version of the logo. On a dark background, the white one. On a photo, whichever reads; add a soft shadow, not a box. |
 | **Never** | Stretched, recolored outside the brand's own versions, rotated, or placed as the first thing a viewer sees. |
 
@@ -227,5 +257,10 @@ Starting values for a clean, evenly lit green: `chromakey=0x00FF00:0.12:0.06,des
 | Center-cropping a wide shot | Find the subject first |
 | A small face tile floating well inside the frame | The FaceTime Inset as measured in `presets.md`: tall, large, near the corner, with the face in its upper two thirds |
 | A long title card | A run of short cards |
+| Captions across the middle of the picture | Low on the chest; on the dividing line in a stacked layout; opposite the tile in FaceTime |
+| Three lines of captions | Two at most; break the sentence into two screens |
+| Asking the owner to design a caption style | Start with the default theme and show it on their footage |
+| Ignoring a style guide the owner already has | Ask for it first; theirs wins |
+| The logo with the handle beside it | Icon top left; handle as a pill under the captions |
 | Leaving a placeholder video as a fallback | Only the owner's own media, checked |
 | Keying green and stopping | Despill, match, ground, check hair |
