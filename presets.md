@@ -1,0 +1,584 @@
+# Vertical Layout Presets: 16:9 Footage Into 9:16 Clips
+
+Ten ways to lay a wide recording into a tall frame, one for the reverse, the shooting rule that makes all of them possible, and how to move the window over time (tracking and punch-ins). Each has a name, a drawing, the measurements, when to use it, and an ffmpeg command that was run on test footage and produced a 1080 x 1920 file.
+
+## The frame and its safe zones
+
+Every preset is built on a 1080 x 1920 canvas. The apps that play vertical video draw their own buttons and captions over it, so three areas are kept clear of anything that matters (faces, words, logos):
+
+```
+        1080
+┌──────────────────────┐ 0
+│▒▒▒▒ TOP: 220 px ▒▒▒▒▒│      account name, tabs, search
+├──────────────────────┤ 220
+│                    ▒▒│
+│                    ▒▒│
+│      SAFE AREA     ▒▒│      ▒▒ RIGHT RAIL: 130 px
+│    900 x 1280      ▒▒│         like, comment, share
+│                    ▒▒│
+│                    ▒▒│
+├──────────────────────┤ 1500
+│▒▒ BOTTOM: 420 px ▒▒▒▒│      caption, sound, progress bar
+└──────────────────────┘ 1920
+```
+
+- **Top 220 px, bottom 420 px, right 130 px** are covered by the app. Picture may run under them; faces, burned-in captions and logos may not.
+- **Burned-in captions** sit with their baseline between 1250 and 1450 px down, never in the bottom 420.
+- **Anything "bottom right"** sits above the bottom zone and left of the right rail, or the app's buttons cover it.
+
+In the commands below, `A` is the speaker's footage and `B` is the second source (a screen recording, a second camera, b-roll). Where one recording holds both, crop each from it. `X` in a crop is where the subject is across the wide frame; find it from a still, do not assume the middle.
+
+---
+
+## 1. Punch-In
+
+One source, cropped to a tall window on the subject.
+
+```
+┌────────────┐
+│            │
+│            │
+│   ┌────┐   │
+│   │face│   │
+│   └────┘   │
+│  shoulders │
+│            │
+│  captions  │
+│            │
+└────────────┘
+```
+
+- **Use for:** a single person talking. The default.
+- **Measurements:** crop 608 x 1080 from the 1920 x 1080 source, scaled to 1080 x 1920. Eyes on the upper third line, about 640 px down.
+- **Watch for:** the crop uses under a third of the source's width, so 1080p footage is enlarged 1.78 times and goes soft. Shoot 4K when vertical clips are planned.
+
+```bash
+ffmpeg -i A.mp4 -vf "crop=ih*9/16:ih:X:0,scale=1080:1920" out.mp4
+```
+
+## 2. Stack A Over B
+
+Two sources, one above the other, half each.
+
+```
+┌────────────┐
+│            │
+│  CLIP A    │  960 px
+│  speaker   │
+│            │
+├────────────┤
+│            │
+│  CLIP B    │  960 px
+│  screen    │
+│            │
+└────────────┘
+```
+
+- **Use for:** a person explaining something that is on screen; an interview with two cameras; a reaction.
+- **Measurements:** each half 1080 x 960, cropped from its source at 9:8.
+- **Watch for:** the lower half loses its bottom 420 px to the app. Put the source that matters less there, or use preset 3.
+
+```bash
+ffmpeg -i A.mp4 -i B.mp4 -filter_complex \
+ "[0:v]crop=ih*1080/960:ih,scale=1080:960[t];[1:v]crop=ih*1080/960:ih,scale=1080:960[b];[t][b]vstack=inputs=2" out.mp4
+```
+
+## 3. Stack 40 / 60
+
+The speaker in a shorter band on top, the content in a taller one below.
+
+```
+┌────────────┐
+│  CLIP A    │  768 px
+│  speaker   │
+├────────────┤
+│            │
+│            │
+│  CLIP B    │  1152 px
+│  content   │
+│            │
+│            │
+└────────────┘
+```
+
+- **Use for:** a product demo or screen recording where the screen is the point and the face is there for trust.
+- **Measurements:** top 1080 x 768, bottom 1080 x 1152.
+
+```bash
+ffmpeg -i A.mp4 -i B.mp4 -filter_complex \
+ "[0:v]crop=ih*1080/768:ih,scale=1080:768[t];[1:v]crop=ih*1080/1152:ih,scale=1080:1152[b];[t][b]vstack=inputs=2" out.mp4
+```
+
+## 4. FaceTime Inset
+
+The content fills the whole tall frame. The speaker's face sits in a rounded tile at the lower right, the way a video call shows you to yourself.
+
+```
+┌────────────┐
+│            │
+│            │
+│  CLIP B    │
+│  full 9:16 │
+│  crop of   │
+│  the wide  │
+│  footage   │
+│       ┌──┐ │
+│       │A │ │  tile: 30% wide, 22.5% tall
+│       └──┘ │
+│  captions  │
+└────────────┘
+```
+
+- **Use for:** a screen recording, b-roll or slides with the presenter kept on screen.
+- **Measurements:** tile 324 x 432 px (30% of the width, 22.5% of the height, 3:4), corners rounded 36 px. Its right edge is 150 px in from the right and its bottom edge 470 px up from the bottom. A thin white border and a soft shadow lift it off the background.
+
+**Why the tile is not in the actual corner.** The idea is "a face tile at the lower right", the way a video call shows you to yourself. Placed in the true corner, it would be hidden:
+
+```
+        where the idea puts it          where it has to go
+┌────────────────────┐          ┌────────────────────┐
+│                    │          │                    │
+│                  ♥ │          │                  ♥ │
+│                  ✉ │          │            ┌───┐ ✉ │
+│                  ➦ │          │            │ A │ ➦ │
+│              ┌───┐ │          │            └───┘   │
+│ @name caption│ A ││          │ @name caption      │
+│ ♪ sound      └───┘ │          │ ♪ sound            │
+└────────────────────┘          └────────────────────┘
+ tile under the caption          470 px up, 150 px in:
+ and beside the buttons          clear of both
+```
+
+- **Up 470 px:** TikTok, Reels and Shorts lay the account name, the caption, the sound name and the progress bar over the bottom 420 px. A face down there has text across it. 470 leaves 50 px of air above that zone.
+- **In 150 px:** the like, comment and share buttons run down the right 130 px. 150 leaves 20 px beside them.
+- **Still "lower right":** at these offsets the tile reads as the lower right of the usable picture, which is what a viewer sees.
+- **Size:** 30% of the width is large enough for a face to be read on a phone and small enough to leave the content clear. Under about 24% the expression is lost; over about 36% it starts to compete with what it sits on.
+- **Rule this comes from:** no face, caption or logo in the top 220, bottom 420 or right 130 px. It applies to every preset; this one is simply the one whose natural position breaks it.
+
+```bash
+ffmpeg -i B.mp4 -i A.mp4 -filter_complex \
+ "[0:v]crop=ih*9/16:ih,scale=1080:1920[bg];\
+  [1:v]crop=ih*3/4:ih:X:0,scale=324:432,format=yuva420p,\
+  geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':a='if(gt(abs(X-W/2),W/2-36)*gt(abs(Y-H/2),H/2-36),if(lte(hypot(abs(X-W/2)-(W/2-36),abs(Y-H/2)-(H/2-36)),36),255,0),255)'[face];\
+  [bg][face]overlay=W-w-150:H-h-470" out.mp4
+```
+
+## 5. Blurred Fill
+
+The whole wide picture, uncropped, across the middle. Behind it, the same picture enlarged, blurred and darkened to fill the frame.
+
+```
+┌────────────┐
+│░░░░░░░░░░░░│
+│░░ title ░░░│
+│░░░░░░░░░░░░│
+├────────────┤
+│ whole 16:9 │  608 px
+│  picture   │
+├────────────┤
+│░░░░░░░░░░░░│
+│░ captions ░│
+│░░░░░░░░░░░░│
+└────────────┘
+```
+
+- **Use for:** footage where nothing can be cropped: a wide slide, a group shot, a chart.
+- **Measurements:** foreground 1080 x 608, centered. Background blur about 40 px, darkened 12%. Title in the band above, captions in the band below.
+- **Watch for:** the picture is small. This is the fallback, not the first choice.
+
+```bash
+ffmpeg -i A.mp4 -filter_complex \
+ "[0:v]split[x][y];[x]crop=ih*9/16:ih,scale=1080:1920,boxblur=40:8,eq=brightness=-0.12[bg];[y]scale=1080:-2[fg];[bg][fg]overlay=0:(H-h)/2" out.mp4
+```
+
+## 6. Screen With Face Circle
+
+The content as a wide picture in the upper part of a brand-colored frame. The speaker in a circle overlapping its lower left corner.
+
+```
+┌────────────┐
+│   title    │
+├────────────┤
+│  CLIP B    │  608 px
+│  16:9      │
+│ ╭──╮       │
+├─│A │───────┤
+│ ╰──╯       │
+│  captions  │
+│            │
+│    logo    │
+└────────────┘
+```
+
+- **Use for:** tutorials, walkthroughs, anything where the whole screen must be readable.
+- **Measurements:** content 1080 x 608, top edge 330 px down. Face circle 360 px across, 60 px in from the left, overlapping the content's bottom edge by 120 px, with a 6 px white ring.
+- **Ground:** the brand's dark color, not black.
+
+```bash
+ffmpeg -f lavfi -i "color=c=0x1b1722:s=1080x1920:r=30" -i B.mp4 -i A.mp4 -filter_complex \
+ "[1:v]scale=1080:-2[scr];\
+  [2:v]crop=ih:ih:X:0,scale=360:360,format=yuva420p,geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':a='if(lte(hypot(X-W/2,Y-H/2),W/2),255,0)'[face];\
+  [0][scr]overlay=0:330[x];[x][face]overlay=60:818" -shortest out.mp4
+```
+
+## 7. Card On Brand Ground
+
+The clip as a rounded card floating in the middle of the brand's ground, headline above, logo below. The look of the launch video's scenes.
+
+```
+┌────────────┐
+│            │
+│  HEADLINE  │
+│  two lines │
+│ ┌────────┐ │
+│ │  clip  │ │  1000 x 562, rounded
+│ │  16:9  │ │
+│ └────────┘ │
+│  captions  │
+│            │
+│    logo    │
+└────────────┘
+```
+
+- **Use for:** product animations, clips cut from a launch video, anything already designed for a wide frame.
+- **Measurements:** card 1000 px wide, corners 34 px, heavy soft shadow. Headline in the band from 260 to 620 px. Logo centered at about 1420 px, never lower.
+
+```bash
+ffmpeg -f lavfi -i "color=c=0x1b1722:s=1080x1920:r=30" -i A.mp4 -filter_complex \
+ "[1:v]scale=1000:-2[c];[0][c]overlay=(W-w)/2:(H-h)/2" -shortest out.mp4
+```
+
+## 8. Green Screen Over Content
+
+The speaker, cut out from a green background, standing in front of the content.
+
+```
+┌────────────┐
+│            │
+│  CLIP B    │
+│  content   │
+│  full      │
+│  frame     │
+│   ╭────╮   │
+│   │ A  │   │  speaker 55% of the height,
+│  ╱│    │╲  │  feet at the bottom edge
+│ ╱ │    │ ╲ │
+│   captions │
+└────────────┘
+```
+
+- **Use for:** a presenter in front of a screen recording, a chart, a location.
+- **Measurements:** speaker 1056 px tall (55%), centered or a third in from one side, bottom edge on the frame's bottom. Their head stays under 220 px from the top of their own layer and above the caption line.
+- **Rules:** see "Green screen" in SKILL.md. The key alone is never the finished job.
+
+```bash
+ffmpeg -i B.mp4 -i A_green.mp4 -filter_complex \
+ "[0:v]crop=ih*9/16:ih,scale=1080:1920[bg];\
+  [1:v]chromakey=0x00FF00:0.12:0.06,despill=type=green,scale=-2:1056[fg];\
+  [bg][fg]overlay=(W-w)/2:H-h" out.mp4
+```
+
+## 9. Triple Stack
+
+Three clips, one above another, a third each.
+
+```
+┌────────────┐
+│  CLIP A    │  640 px
+├────────────┤
+│  CLIP B    │  640 px
+├────────────┤
+│  CLIP C    │  640 px
+└────────────┘
+```
+
+- **Use for:** before, during and after; three examples of one thing; three people answering one question.
+- **Measurements:** each band 1080 x 640.
+- **Watch for:** the third band is mostly under the app's bottom zone. Put the least important one there and keep captions in the middle band.
+
+```bash
+ffmpeg -i A.mp4 -i B.mp4 -i C.mp4 -filter_complex \
+ "[0:v]crop=ih*1080/640:ih,scale=1080:640[1];[1:v]crop=ih*1080/640:ih,scale=1080:640[2];[2:v]crop=ih*1080/640:ih,scale=1080:640[3];[1][2][3]vstack=inputs=3" out.mp4
+```
+
+## 10. Quote Card
+
+The speaker in the upper part. Under them, on the brand's ground, the line they are saying, set large.
+
+```
+┌────────────┐
+│            │
+│  CLIP A    │  864 px (45%)
+│  speaker   │
+│            │
+├────────────┤
+│  "         │
+│  The line  │
+│  they are  │
+│  saying,   │
+│  large     │
+│   — name   │
+└────────────┘
+```
+
+- **Use for:** one strong sentence from a longer talk; a customer quote; a hook.
+- **Measurements:** speaker 1080 x 864. Quote in the band from 920 to 1460 px, 64 to 84 px type, five words or fewer per line, the name under it in small type.
+- **Build:** crop and place with ffmpeg as in preset 3; set the type in the video project (the title treatments in the video presentation skill).
+
+```bash
+ffmpeg -f lavfi -i "color=c=0x1b1722:s=1080x1920:r=30" -i A.mp4 -filter_complex \
+ "[1:v]crop=ih*1080/864:ih:X:0,scale=1080:864[t];[0][t]overlay=0:0" -shortest out.mp4
+```
+
+## 11. Blurred Fill, Wide (9:16 into 16:9)
+
+The reverse of preset 5: only vertical footage exists and a wide video is needed. The whole tall picture stands in the middle; behind it, the same picture enlarged, blurred and darkened fills the wide frame.
+
+```
+┌──────────────────────────────────────┐
+│░░░░░░░░░░░░░┌──────────┐░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░│          │░░░░░░░░░░░░░│
+│░░ blurred ░░│  whole   │░░ blurred ░░│
+│░░  copy   ░░│  9:16    │░░  copy   ░░│
+│░░░░░░░░░░░░░│  picture │░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░│          │░░░░░░░░░░░░░│
+│░░░░░░░░░░░░░└──────────┘░░░░░░░░░░░░░│
+└──────────────────────────────────────┘
+               608 px of 1920
+```
+
+- **Use for:** a phone clip that has to go into a wide edit, a long form video, or a wide player.
+- **Measurements:** output 1920 x 1080. Foreground 608 x 1080, centered. Background: the same clip scaled to 1920 wide, cropped to 1080 tall, blurred about 40 px, darkened 12%.
+- **Watch for:** two thirds of the frame is blur. It rescues footage; it is not a look to choose. The side panels are also the place for a title, a logo or captions when the clip is the only source.
+- **Why this is here:** it is what happens when the shooting rule below is broken. Shot wide, the clip would have worked in both shapes.
+
+```bash
+ffmpeg -i tall.mp4 -filter_complex \
+ "[0:v]split[x][y];[x]scale=1920:-2,crop=1920:1080,boxblur=40:8,eq=brightness=-0.12[bg];[y]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0" out.mp4
+```
+
+---
+
+## Shoot wide, keep the subject in the middle column
+
+**The rule: always shoot 16:9, and keep the main subject inside the center column of the camera's grid.**
+
+Every phone and camera can show a grid of two lines down and two across, the shape of a # sign. It divides the picture into nine boxes:
+
+```
+              1920
+┌────────────┬────────────┬────────────┐
+│            │            │            │
+│            │   ╭────╮   │            │
+├────────────┼───│face│───┼────────────┤   1080
+│            │   ╰────╯   │            │
+│            │  shoulders │            │
+├────────────┼────────────┼────────────┤
+│            │            │            │
+│            │            │            │
+└────────────┴────────────┴────────────┘
+   left 640     CENTER 640    right 640
+```
+
+A 9:16 window cut from this picture is 608 px wide. The center column is 640. So anything kept inside the center column is inside the vertical clip:
+
+```
+┌────────────┬─┬──────────┬─┬───────────┐
+│            │ │          │ │           │
+│            │ │  ╭────╮  │ │           │
+│   spare    │ │  │face│  │ │   spare   │
+│   picture  │ │  ╰────╯  │ │   picture │
+│            │ │          │ │           │
+│            │ │   9:16   │ │           │
+│            │ │  window  │ │           │
+└────────────┴─┴──────────┴─┴───────────┘
+               └── 608 ───┘
+```
+
+What this buys:
+
+- **One recording, both shapes.** The wide video is the whole picture; the vertical clip is the center. Nothing has to be shot twice.
+- **Room to move.** The spare picture either side is what lets the window follow a person who leans or walks, and what a punch-in is cut from.
+- **Nothing to rescue.** Footage shot tall can only become wide with blur (preset 11).
+
+Shooting notes that follow from it:
+
+- **Eyes on the upper line** of the grid, about a third of the way down. Leave a little air above the head: a punch-in needs it.
+- **Hands and props inside the center column too,** if they matter. A gesture in the left third does not exist in the vertical clip.
+- **On-screen things the wide shot shows** (a second person, a screen, a product) go in the outer columns, where the wide video sees them and the vertical clip is not hurt by losing them.
+- **Shoot 4K when vertical clips are planned.** The 9:16 window of a 1080p frame is 608 x 1080 and is enlarged 1.78 times to fill a phone. From 4K it is 1216 x 2160: sharper than the phone needs, with room to punch in.
+
+---
+
+## The moving window: tracking and punch-ins
+
+The 9:16 window does not have to sit still. It is a camera inside the wide picture: it can follow the subject, and it can get smaller to punch in.
+
+```
+ the wide frame, and the window at three moments
+
+┌──────────────────────────────────────────────────┐
+│        ┌─────────┐                               │
+│        │    1    │─ ─ ─ ─ ─►┌─────────┐          │
+│        │  hold   │  glide   │    2    │          │
+│        │  on the │          │  follow │          │
+│        │ speaker │          │   ┌───┐ │          │
+│        │         │          │   │ 3 │ │ punch in │
+│        │         │          │   └───┘ │          │
+│        └─────────┘          └─────────┘          │
+└──────────────────────────────────────────────────┘
+  1 full-height window    2 same size, moved    3 smaller window,
+    (zoom 1)                                      enlarged to fill (zoom 1.6)
+```
+
+**Zoom is the window's size, not a lens.** Zoom 1 is the tallest 9:16 window the source allows. Zoom 1.5 is a window two thirds that size, enlarged to fill the output. That is why 4K sources matter: a punch-in spends pixels.
+
+### Keyframes and easing
+
+A move is described by keyframes: a time, where the window is centered, how far it is zoomed in. Between two keyframes the window does not travel at a steady speed. It follows an **easing curve**: a cubic Bezier that says how much of the move is done at each moment.
+
+```
+ done                 done                 done                 done
+ 1 ┤        ╭──      1 ┤      ╭───      1 ┤   ╭─────       1 ┤     ╭╮──
+   │      ╭─╯          │     ╱            │  ╱                │    ╱ ╰
+   │    ╭─╯            │   ╭╯             │ │                 │   ╱
+   │  ╭─╯              │ ╭─╯              │ │                 │  ╱
+ 0 ┼──╯               0 ┼─╯               0 ┼─╯                0 ┼─╯
+   └────────── time    └────────── time    └────────── time    └────────── time
+   ease-in-out          glide               snap                overshoot
+   leaves and arrives   a follow: gentle    a punch-in: fast    goes a little past
+   gently               both ends, most     off the mark,       and comes back
+                        of it early         settles hard
+```
+
+| Name | Bezier | Use for |
+|---|---|---|
+| `linear` | 0, 0, 1, 1 | Almost never: it reads as mechanical. |
+| `ease-in-out` | 0.42, 0, 0.58, 1 | A deliberate move from one framing to another. |
+| `glide` | 0.45, 0.05, 0.25, 1 | Following a person. About 0.6 s. |
+| `snap` | 0.4, 0, 0.2, 1 | A punch-in on a word. 0.5 to 0.7 s. |
+| `drift` | 0.3, 0.3, 0.7, 0.7 | A very slow push during a long hold. |
+| `overshoot` | 0.3, 1.4, 0.5, 1 | A playful or energetic punch. Sparingly. |
+
+Any other curve can be given as four numbers, the same as CSS `cubic-bezier()`.
+
+### What makes a move smooth
+
+A first punch-in test was rejected as "not smooth at all". Two separate causes, both fixed in `reframe.mjs`:
+
+| Cause | What it looked like | The fix |
+|---|---|---|
+| **Too much of the move in one frame.** The old `snap` curve over 0.35 s did 14% of the window in its first frame. | A jump cut, then a crawl | A move starts slowly from a still picture. `snap` now gathers first (0.4, 0, 0.2, 1) and a punch-in takes 0.5 to 0.7 s. |
+| **Whole-pixel positions.** ffmpeg's crop lands only on whole (even) pixels, and each source pixel is 2 to 3 output pixels after enlarging. | Shimmer and stair-steps on slow moves and pull-backs | The area is enlarged 4 times before the window is cut, so positions are a quarter of a pixel (`--smooth 4`, the default). |
+
+Two more causes were found only after the owner said "terrible" and then "still too choppy":
+
+| Cause | What it looked like | The fix |
+|---|---|---|
+| **One frame in three did not move.** The timed commands were written at each frame's own time to five decimals; a third of them rounded up past their frame, which then kept the old position. | A stutter all through every move: hold, step, double step | Commands are timed half a frame early. This was the main fault; no curve could have hidden it. |
+| **30 sharp stills a second.** The move had only the footage's 30 steps a second, each perfectly sharp. | Choppy, like a slideshow, even with every frame moving | The clip is written at 60 frames a second (`--fps`) and each frame averages 4 window positions across half its time (`--blur`), the way a moving camera blurs. A still window stays sharp. |
+
+**Check a move by measuring it, not by looking at stills.** Run the script on a test clip of one white bar on black, then read the brightness of every output frame (`signalstats`, YAVG): it is proportional to the zoom. The numbers must change on EVERY frame and follow the curve. That test is what exposed the frozen frames; stills and contact sheets had looked fine.
+
+**Eases by GSAP's names.** Besides the names above, any GSAP ease works by its own name: `power1` to `power4`, `sine`, `expo`, `circ`, `back`, `elastic`, `bounce`, each with `.in`, `.out` or `.inOut`, and the same options (`back.out(1.4)`, `elastic.out(1,0.5)`). Try them on gsap.com's ease visualizer and ask for one by name. They are written into the script as formulas; nothing is installed. Starting points: `sine.inOut` or `power2.inOut` for a calm move, `power2.out` for a punch-in, `back.out(1.4)` for a punch with a small settle, `expo.out` only over 0.7 s or more.
+
+**Throw: how far past the target a move goes.** `throw.out(3)` overshoots by 3% of the move and settles. The number is the percent seen on screen: 2 is barely there, 3 to 4 is the subtle settle of a hand-operated camera, 7 is plainly a bounce, 10 is what `back.out` does by default. `throw.in(3)` pulls back before going; `throw.inOut(6)` does both, 3% each end.
+
+**Overlap: the zoom and the slide not starting and stopping together.** `"lag": 0.2` on a keyframe makes the zoom lead and the slide follow, each using 80% of the move's time; a negative lag makes the slide lead. `"easePos"` gives the slide its own ease. Use a lag one way going in and the other way coming out.
+
+```json
+{ "t": 1.8, "cx": 0.50, "cy": 0.42, "zoom": 1.35, "ease": "throw.out(3)", "easePos": "power2.out", "lag": 0.2 }
+```
+
+`reframe.mjs` prints the largest change between two frames as a share of the window and warns above 4%. Run it with `--plan` and read that line BEFORE rendering. Under about 5% in the middle of a move is fine; anything large on the first frame of a move is a jump.
+
+Other things that decide smoothness:
+
+- **Frame rate.** At 30 frames a second a 0.3 s move has 9 frames to happen in. Shoot 60 when punch-ins are planned, or give moves more time.
+- **Never start or end a move at a constant speed.** `linear` between two different positions always shows a jerk at both ends.
+- **A hard cut is also an option.** A punch-in with no move at all, cut on a word, is a standard edit and is always "smooth". A move is only worth it when it can take half a second.
+
+### Doing it from the command line
+
+Yes, ffmpeg does this. Its `crop` filter can be told a new position and size at any moment through a file of timed commands (`sendcmd`). So the work is split:
+
+```
+keyframes.json ──► reframe.mjs ──► one line per frame ──► ffmpeg crop + scale ──► clip
+ (a few moves)     (Bezier math)   "t  crop x y w h"
+```
+
+```bash
+node scripts/reframe.mjs wide.mp4 clip.mp4 keyframes.json               # 1080x1920
+node scripts/reframe.mjs wide.mp4 clip.mp4 keyframes.json --plan         # print the path, render nothing
+node scripts/reframe.mjs wide.mp4 punch.mp4 keyframes.json --size 1920x1080   # punch-ins on a wide video
+```
+
+```json
+[
+  { "t": 0,    "cx": 0.50, "cy": 0.50, "zoom": 1.0 },
+  { "t": 3.0,  "cx": 0.50, "cy": 0.50, "zoom": 1.0, "ease": "linear" },
+  { "t": 3.7,  "cx": 0.50, "cy": 0.40, "zoom": 1.4, "ease": "snap" },
+  { "t": 6.0,  "cx": 0.50, "cy": 0.40, "zoom": 1.4, "ease": "linear" },
+  { "t": 6.8,  "cx": 0.50, "cy": 0.50, "zoom": 1.0, "ease": "ease-in-out" }
+]
+```
+
+`cx` and `cy` are the window's center as a share of the source (0.5, 0.5 is the middle). The `ease` on a keyframe shapes the move INTO it. A hold is two keyframes with the same position. The window is never allowed outside the picture.
+
+### Finding the path automatically
+
+Marking where a person is, frame by frame, is slow. `track.mjs` does it:
+
+```
+wide.mp4
+   │  ffmpeg: 5 small frames a second, 480 px wide
+   ▼
+small frames ──► detect-faces.swift ──► a face position per frame
+                 (the Mac's own                 │
+                  face detection)               ▼
+                                 fill gaps ─► smooth ─► dead zone ─► keyframes.json
+                                 (a frame     (average   (ignore       (a hold, then
+                                  with no      about a    small         a 0.6 s glide
+                                  face)        second)    movements)    to each new place)
+```
+
+```bash
+node scripts/track.mjs wide.mp4 keyframes.json
+node scripts/reframe.mjs wide.mp4 clip.mp4 keyframes.json
+```
+
+- **Small frames are enough.** The answer wanted is a position, and a face is found as easily at 480 px as at 4K, about thirty times faster.
+- **Smoothing** removes the frame-to-frame jitter of the detector.
+- **The dead zone** is what makes it look operated, not robotic. The window holds while the face moves a little (a nod, a lean) and only moves when the face has gone 4% of the width from where the window is aimed.
+- **Few keyframes, eased moves.** A talking head that stays put produces one keyframe: a still window. That is correct.
+- **Then edit the keyframes by hand** to add punch-ins on the words that matter. The tracker finds the person; the editor decides the emphasis.
+
+This uses the face detection built into macOS (Vision), so nothing is installed. On another system the detector is the one piece to swap; the rest is plain ffmpeg and arithmetic.
+
+**Limits to state plainly:** it follows the largest face, so two people need a choice made by hand; a subject with their back turned, or something that is not a face (a product, a hand), is not found; and a fast whip of movement will be followed late by design.
+
+---
+
+## Choosing between them
+
+| The footage is | Use |
+|---|---|
+| One person talking | 1 Punch-In, or 10 Quote Card for a single line |
+| A person and a screen, both matter | 2 Stack A Over B |
+| A screen that must be readable, plus a face | 3 Stack 40 / 60, or 6 Screen With Face Circle |
+| A screen or b-roll, face as presence | 4 FaceTime Inset |
+| Something that cannot be cropped | 5 Blurred Fill |
+| Animation made for a wide frame | 7 Card On Brand Ground |
+| A presenter shot on green | 8 Green Screen Over Content |
+| Three things to compare | 9 Triple Stack |
+| Only vertical footage, wide output needed | 11 Blurred Fill, Wide |
+
+**The four seen most often,** and the ones to reach for first: **2 Stack A Over B, 3 Stack 40 / 60, 4 FaceTime Inset, 9 Triple Stack.** The others stay available for the cases in the table.
+
+**Cutting between presets** inside one clip is what keeps a vertical video moving: open on 1, go to 4 when the screen comes up, back to 1 for the point. Change no more often than every two to three seconds, and only on a cut in the speech.
+
+## A contact sheet of any result
+
+```bash
+ffmpeg -i out.mp4 -vf "fps=1/2,scale=270:-2,tile=6x2" -frames:v 1 sheet.png
+```

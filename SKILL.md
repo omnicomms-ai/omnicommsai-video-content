@@ -1,0 +1,186 @@
+---
+name: omnicommsai-video-content
+description: Use when editing or planning video content - a launch video, a long form video edit, short form clips, reels, shorts or TikToks cut from longer footage, turning 16:9 video into 9:16 vertical clips, stacking two clips, a picture-in-picture or FaceTime style face inset, green screen or chroma key edits, logo or watermark placement, burned-in captions, safe zones, hooks and openings, or when asked for a contact sheet or storyboard of frames before a render.
+---
+
+# Video Content: Editing Rules And Layouts
+
+## Overview
+
+How a video is cut, opened, framed and checked, whatever tool renders it. Three kinds of piece are covered: the launch video, the long form edit, and short form clips cut from longer footage.
+
+**Core principle: the first second decides whether anyone watches the rest, and the owner decides whether anything ships.** So every piece opens on a person speaking, and nothing is rendered in full until the owner has seen its frames.
+
+For building a video from a website's animations (recording scenes, title cards, music, effects, voice cloning, grading Log footage), use the `omnicommsai-video-presentation` skill. This skill is the editorial layer above it.
+
+## The rules
+
+These are not preferences. Each came from a correction.
+
+### Openings
+
+1. **Never start a video with dead air.** The first frame has picture and the first half second has sound. No black, no logo sting, no silence, no slow fade up.
+2. **If there is a person in the video, start with the human face, speaking.** Their first word is on or within a few frames of frame one. Trim the breath, the "so", the look to camera.
+3. **The first sentence is the hook.** It states the problem or the claim. Introductions ("Hi, I'm...") come after it or not at all.
+4. **Music is under the speaker from the first frame,** low and filtered so the voice is clear, building to the first big moment. A person talking over silence reads as a mistake.
+
+### Before any final render
+
+5. **Give the owner a contact sheet of frames before any final render.** One still from every shot, in order, numbered, with the on-screen words legible. They mark changes on it. Only after they approve it is the full piece rendered.
+6. **Let them hear before you build.** Music as short samples in a few styles, a voice as one test line, an effect as a short excerpt. Each full generation costs money.
+7. **Render the smallest thing that answers the question:** a still for framing, a ten second excerpt for a sound or a transition. The whole piece only when asked.
+8. **Say what you could not check.** You can read stills and measure loudness. You cannot watch motion or hear a mix. Report "I checked stills; I have not watched it through."
+
+### Pictures and words
+
+9. **Real things only.** Real footage, real product screens, the real logo. No stand-in or placeholder media in anything that can reach the public, and no fallback that points at someone else's content. Check whose a video or image is before using it.
+10. **Five words at most on a title card.** A longer line is a run of short cards.
+11. **Action first, then the words,** for a hero moment.
+12. **Never resize or move an approved shot to fit something new.** Ask where the new thing goes.
+13. **Check any accent color against what is behind it.**
+
+### Sound
+
+14. **Motion without sound reads as unfinished.** A hit has an impact; a fall has wind before it; a card arriving has a breath of air.
+15. **Effects have room in them:** an echo, a tail. Dry thumps get rejected.
+16. **Measure where things happen in a track** and align by arithmetic. Do not place a beat drop by eye.
+
+### People
+
+17. **Ask before uploading anyone's voice or face to an outside service.**
+18. **Crop to the person the owner means.** In a picture of two people, the other one is fully out of frame, not half in.
+19. **Say when footage is soft, noisy or flat.** A grade improves it; it does not fix it.
+
+## The contact sheet
+
+What it is: one image holding a still from every shot, in order.
+
+```
+┌──────┬──────┬──────┬──────┬──────┬──────┐
+│  01  │  02  │  03  │  04  │  05  │  06  │
+│ 0:00 │ 0:23 │ 0:24 │ 0:25 │ 0:27 │ 0:31 │
+│ face │ card │ card │ card │ slam │ card │
+├──────┼──────┼──────┼──────┼──────┼──────┤
+│  07  │  08  │  09  │  10  │  11  │  12  │
+└──────┴──────┴──────┴──────┴──────┴──────┘
+```
+
+- **Pick the frame that shows the shot**, not its first frame: a title card when all its words are up, a scene at its fullest, a face mid-sentence with eyes open.
+- **Label each** with its number, its time, and what it is.
+- **Make it large enough to read the on-screen words.** If a card's text cannot be read on the sheet, the sheet is too small.
+- **For a vertical clip,** one sheet per layout change, showing the safe zones.
+- The owner replies by number: "04 too long, swap 07 and 08, 11 needs a heading."
+
+A quick sheet from a rendered file: `ffmpeg -i in.mp4 -vf "fps=1/2,scale=320:-2,tile=6x3" -frames:v 1 sheet.png`. A proper one takes a named frame from each shot.
+
+## The three kinds of piece
+
+### Launch video (60 to 120 seconds, 16:9)
+
+| Beat | What it is | Length |
+|---|---|---|
+| Hook | The founder's face, speaking the problem | up to 20 s |
+| Turn | Two or three short cards: the problem, then "until now" | 3 to 5 s |
+| Hero | The one big visual moment, with its impact on the music's drop | 3 to 6 s |
+| Proof | Feature after feature: a short card, then the thing itself, fast | most of the video |
+| Close | The logo and one line saying where to go | 4 to 5 s |
+
+Pace: fast enough that the owner says "almost right" and not "too slow". Expect to double the speed more than once. Scenes may go by quicker than they can be read; cards may not.
+
+### Long form (5 to 60 minutes, 16:9)
+
+- **Open cold** on the strongest fifteen seconds of the whole recording, then the title, then the start.
+- **Cut every pause** longer than about half a second, every restart, every "um" that breaks a sentence. Keep the ones that are thinking.
+- **Change the picture at least every 20 to 30 seconds:** a punch-in of 110 to 120% on the same shot, a cut to the screen, a graphic, b-roll.
+- **Chapters:** a card of five words or fewer at each topic change, and the time of each for the description.
+- **Lower third** with the speaker's name and role the first time they appear, for four to five seconds.
+- **Mark the clips while cutting:** note the start and end of every passage that stands alone as a short. Do not wait for a second pass.
+
+### Short form (15 to 60 seconds, 9:16)
+
+- **One idea per clip.** If it needs a setup from earlier in the recording, it is not a clip.
+- **Starts on the face, mid-thought,** with the hook in the first two seconds.
+- **Burned-in captions,** two to four words at a time, in the safe area, the current word highlighted.
+- **A layout from `presets.md`,** and a change of layout or a punch-in every two to three seconds.
+- **Ends on the point,** not on a sign-off. A cut that loops back to the first frame is better than a fade.
+- **No logo sting at either end.** The logo is a small mark held in a corner (see below).
+
+## Shooting: always wide, subject in the middle column
+
+**Always shoot 16:9, and keep the main subject inside the center column of the camera's grid** (the two-lines-by-two-lines grid shaped like a # sign). A 9:16 clip cut from a wide frame is 608 px of its 1920, and the grid's center column is 640. So whatever stays in that column is in the vertical clip, and one recording serves both shapes. The spare picture either side is what a tracking move and a punch-in are cut from. Shoot 4K when vertical clips are planned. Footage shot tall can only be made wide with blur. `presets.md` has the drawings.
+
+Teach this to anyone who will be filming: it is the single habit that decides whether a recording can become clips.
+
+## Turning 16:9 into 9:16
+
+Read `presets.md`. It has the safe zones, the layouts with drawings, measurements and the reason for each placement, the shooting grid, the moving window (tracking and punch-ins along easing curves), a table for choosing, and a tested command for each. The four used most are 2, 3, 4 and 9.
+
+Three scripts do the moving window from the command line:
+
+| Script | What it does |
+|---|---|
+| `node scripts/track.mjs in.mp4 keyframes.json` | Finds the face on small frames, smooths the path, writes keyframes |
+| `node scripts/reframe.mjs in.mp4 out.mp4 keyframes.json` | Moves a crop window along the keyframes with Bezier easing; ffmpeg renders it |
+| `swift scripts/detect-faces.swift <frames folder>` | The face detector `track.mjs` calls (macOS Vision, nothing to install) |
+
+The layouts:
+
+1. Punch-In
+2. Stack A Over B
+3. Stack 40 / 60
+4. FaceTime Inset
+5. Blurred Fill
+6. Screen With Face Circle
+7. Card On Brand Ground
+8. Green Screen Over Content
+9. Triple Stack
+10. Quote Card
+11. Blurred Fill, Wide (the reverse: 9:16 into 16:9)
+
+Before cropping, take a still and find where the subject actually is across the wide frame. People are rarely in the exact middle.
+
+## Logo placement
+
+| Where | Rule |
+|---|---|
+| **16:9, during the video** | Top left or top right, inside a 5% margin, no wider than 8% of the frame, at 60 to 80% opacity. Never over a face or over on-screen words. |
+| **16:9, at the end** | Centered, large, alone on the brand's ground, with one line under it. This is the only place it is big. |
+| **9:16** | Top left, below the top 220 px and inside a 60 px side margin, no wider than 16% of the frame. Never bottom right (app buttons) and never in the bottom 420 px (app caption). |
+| **On a light background** | The dark version of the logo. On a dark background, the white one. On a photo, whichever reads; add a soft shadow, not a box. |
+| **Never** | Stretched, recolored outside the brand's own versions, rotated, or placed as the first thing a viewer sees. |
+
+Use the real logo file. If only a picture of it exists, trace its outline from that picture; do not redraw it by eye.
+
+## Green screen
+
+1. **Shoot it right or the key will not save it:** the green evenly lit and a stop darker than the subject, the subject at least six feet in front of it, no green on their clothes, hair lit from behind.
+2. **Key in this order:** remove the green (`chromakey` or `colorkey`), then remove the green tint left on edges and skin (`despill`), then soften the matte's edge by a pixel.
+3. **Match the subject to the new background:** same color temperature, same black level, same direction of light. A warm person on a cool background looks pasted.
+4. **Ground them:** a soft shadow where they stand, or crop at the waist so there are no feet to float.
+5. **Give the background a little blur** if it is meant to be behind them. Everything equally sharp looks flat.
+6. **Check the worst frames:** hair, fingers, fast hand movement, glasses. Put those on the contact sheet.
+
+Starting values for a clean, evenly lit green: `chromakey=0x00FF00:0.12:0.06,despill=type=green`. Raise the first number (similarity) if green remains; lower it if the subject starts to vanish.
+
+## Checking your own work
+
+| Before saying it is done | Check |
+|---|---|
+| The opening | Frame one is a face or picture; sound within half a second |
+| Every on-screen word | Spelled right, five words or fewer per card, inside the safe area |
+| Vertical clips | Nothing important in the top 220, bottom 420 or right 130 px |
+| Logos | The right version for the background, inside the margins |
+| Media | Every clip, image and fallback is the owner's own |
+| The owner has seen | A contact sheet, and approved it |
+
+## Common mistakes
+
+| Mistake | Instead |
+|---|---|
+| Opening on a logo, a title or black | Open on the face, speaking |
+| Rendering the whole video to show an idea | A contact sheet, then an excerpt |
+| Center-cropping a wide shot | Find the subject first |
+| A face tile in the bottom right corner | Above the bottom zone, left of the right rail |
+| A long title card | A run of short cards |
+| Leaving a placeholder video as a fallback | Only the owner's own media, checked |
+| Keying green and stopping | Despill, match, ground, check hair |
